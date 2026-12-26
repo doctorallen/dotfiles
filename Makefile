@@ -23,6 +23,7 @@ help: ## Show this help
 	@echo "  packages   Install the base packages for this OS (brew / apt / winget)"
 	@echo "  shell      Make zsh your login shell"
 	@echo "  fonts      Install the Hack Nerd Font that the prompt's icons need"
+	@echo "  ghostty    Install the Ghostty terminal and link its config"
 	@echo "  theme      Choose the prompt's colors (or: make theme NAME=lcars)"
 	@echo "  tour       Show what this setup includes and how to use it"
 
@@ -53,10 +54,13 @@ shell:
 fonts:
 	@$(RUN) fonts
 
+ghostty:
+	@$(RUN) ghostty
+
 theme:
 	@$(RUN) theme $(NAME)
 
 tour:
 	@$(RUN) tour
 
-.PHONY: help install dry-run deps link status unlink packages shell fonts theme tour
+.PHONY: help install dry-run deps link status unlink packages shell fonts ghostty theme tour

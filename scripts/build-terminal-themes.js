@@ -4,7 +4,7 @@
 //
 //   zsh/.zsh/p10k-themes/        powerlevel10k palettes (applied by p10k-theme.zsh)
 //   terminal/iterm2/             profiles, and presets to import by hand
-//   terminal/ghostty/            themes
+//   terminal/ghostty/themes/     themes
 //   terminal/kitty/              themes
 //   terminal/alacritty/          themes
 //   terminal/windows-terminal/   color schemes, as a settings fragment
@@ -184,7 +184,7 @@ function guid(text) {
 function ghostty(t) {
   const palette = SIXTEEN.map((key, i) => `palette = ${i}=${t.ansi[key]}`).join("\n");
   write(
-    `terminal/ghostty/Esper ${t.name}`,
+    `terminal/ghostty/themes/Esper ${t.name}`,
     `# ${NOTE}\n${palette}\nbackground = ${t.bg}\nforeground = ${t.fg}\ncursor-color = ${t.cursor}\ncursor-text = ${t.bg}\nselection-background = ${t.selection}\nselection-foreground = ${t.fg}\n`
   );
 }

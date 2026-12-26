@@ -78,6 +78,7 @@ available through WSL.
 | `make packages` | Install the base packages (Homebrew, apt/dnf/pacman)            |
 | `make shell`    | Make zsh your login shell                                       |
 | `make fonts`    | Install the Hack Nerd Font (Linux desktops; see WSL above)      |
+| `make ghostty`  | Install [Ghostty](#ghostty) and link its config                  |
 | `make theme`    | Choose the prompt's colors, or name them: `make theme NAME=lcars` |
 | `make tour`     | Show [TOUR.md](TOUR.md): what the setup includes and how to use it |
 
@@ -134,7 +135,7 @@ to each one it finds installed, and you choose one there:
 | Terminal         | Installed as                    | To use one                                         |
 | ---------------- | ------------------------------- | -------------------------------------------------- |
 | iTerm2           | profiles, `Esper LCARS` etc.    | Settings > Profiles, or import a file from `terminal/iterm2/presets/` into a profile of your own |
-| Ghostty          | `~/.config/ghostty/themes/`     | `theme = Esper LCARS`                              |
+| Ghostty          | `~/.config/ghostty/themes/`     | `theme = Esper LCARS`, which is already set        |
 | kitty            | `~/.config/kitty/esper/`        | `include esper/lcars.conf`                         |
 | Alacritty        | `~/.config/alacritty/esper/`    | under `[general]`: `import = ["~/.config/alacritty/esper/lcars.toml"]` |
 | Windows Terminal | a settings fragment (`install.ps1`) | Settings > Defaults > Appearance > Color scheme |
@@ -144,6 +145,38 @@ After the themes change, rebuild all of it with:
 ```sh
 node scripts/build-terminal-themes.js
 ```
+
+## Ghostty
+
+`make ghostty` installs [Ghostty](https://ghostty.org) and links
+`~/.config/ghostty` to `terminal/ghostty/`. Once it is installed, `make install`
+keeps the link too.
+
+| Platform         | What `make ghostty` does                                         |
+| ---------------- | ---------------------------------------------------------------- |
+| macOS            | Installs the Homebrew cask                                       |
+| Ubuntu 26.04+    | `apt`                                                            |
+| Arch, openSUSE   | `pacman`, `zypper`                                               |
+| Other Linux      | The `ghostty` snap where there is snap, otherwise a link to the [install page](https://ghostty.org/docs/install/binary) |
+| WSL              | As on Linux, without the snap; the window is drawn by WSLg       |
+| Windows          | No official build. Use it in WSL, or Windows Terminal with the same colors |
+
+Fedora, and Ubuntu and Debian versions without a package, have community builds
+listed on that install page. The installer leaves those to you.
+
+The config follows the iTerm2 setup: Hack Nerd Font at 20, select to copy, and
+ctrl+\` for a terminal that drops from the top of the screen. The theme is LCARS.
+Put settings for one machine in `~/.config/ghostty/local.ghostty`, which is not
+tracked:
+
+```
+font-size = 15
+theme = Esper Helix
+```
+
+It needs Ghostty 1.2.3 or newer, for the `config.ghostty` file name. On macOS a
+config in `~/Library/Application Support/com.mitchellh.ghostty/` is read last
+and wins over this one.
 
 ## Vim colors
 

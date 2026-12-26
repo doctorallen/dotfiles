@@ -14,6 +14,7 @@
 #   packages   install the base packages for this OS
 #   shell      make zsh your login shell
 #   fonts      install the Hack Nerd Font that the prompt's icons need
+#   ghostty    install the Ghostty terminal and link its config
 #   theme      choose the prompt's colors, or name them: theme lcars
 #   tour       show TOUR.md, or one section of it: tour vim
 #
@@ -131,19 +132,18 @@ manifest() {
 	fi
 }
 
-# Esper color schemes for the terminals installed here. Linking only makes them
-# available: which one a terminal uses is set in that terminal.
+# The terminals installed here: all of Ghostty's config, and Esper color schemes
+# for the others. A linked scheme is only made available: which one the terminal
+# uses is set in that terminal.
 terminal_manifest() {
-	local config="${XDG_CONFIG_HOME:-$HOME/.config}" file
+	local config="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 	if [ "$OS" = macos ] && has_app iTerm; then
 		entry terminal/iterm2/esper-profiles.json \
 			"$HOME/Library/Application Support/iTerm2/DynamicProfiles/esper-profiles.json"
 	fi
 	if has_app Ghostty || has_program ghostty; then
-		for file in "$DOTFILES"/terminal/ghostty/*; do
-			entry "${file#"$DOTFILES"/}" "$config/ghostty/themes/$(basename "$file")"
-		done
+		entry terminal/ghostty    "$config/ghostty"
 	fi
 	if has_app kitty || has_program kitty; then
 		entry terminal/kitty      "$config/kitty/esper"
@@ -591,6 +591,57 @@ cmd_fonts() {
 	esac
 }
 
+# --------------------------------------------------------------- ghostty ----
+
+# Only from Homebrew and the distro's own packages (or Ghostty's snap). For the
+# rest there are community builds, which are yours to choose: see the README.
+cmd_ghostty() {
+	if has_app Ghostty || has_program ghostty; then
+		good "ok" "Ghostty is installed"
+	elif [ "$OS" = macos ]; then
+		has_program brew || { fail "error" "Homebrew is not installed: see https://brew.sh"; exit 1; }
+		info "install" "Ghostty (Homebrew cask)"
+		brew_install --cask ghostty
+	elif has_program apt-cache && apt-cache policy ghostty 2>/dev/null | grep -q 'Candidate: [0-9]'; then
+		info "install" "Ghostty (apt)"
+		as_root apt-get install -y ghostty
+	elif has_program pacman; then
+		info "install" "Ghostty (pacman)"
+		as_root pacman -S --needed --noconfirm ghostty
+	elif has_program zypper; then
+		info "install" "Ghostty (zypper)"
+		as_root zypper install -y ghostty
+	elif has_program snap && [ "$OS" = linux ]; then
+		info "install" "Ghostty (snap)"
+		as_root snap install ghostty --classic
+	else
+		warn "note" "no package for this system: see https://ghostty.org/docs/install/binary"
+		warn "" "then run 'make ghostty' again to link its config"
+		return 0
+	fi
+
+	if [ "$PROBLEMS" -eq 0 ]; then
+		MODE=link
+		entry terminal/ghostty "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty"
+	fi
+	if [ "$OS" = wsl ]; then
+		info "note" "Ghostty's window is drawn by WSLg: it needs Windows 11, or an up-to-date Windows 10"
+		info "" "Its font has to be installed inside WSL as well (~/.local/share/fonts)"
+	fi
+	cmd_ghostty_overrides
+}
+
+# On macOS Ghostty reads this second place last, so a file there wins.
+cmd_ghostty_overrides() {
+	local dir="$HOME/Library/Application Support/com.mitchellh.ghostty" file
+	[ "$OS" = macos ] || return 0
+	for file in "$dir/config.ghostty" "$dir/config"; do
+		if [ -s "$file" ]; then
+			warn "note" "$(short "$file") overrides the linked config: move it away if you don't want that"
+		fi
+	done
+}
+
 # ------------------------------------------------------------------ tour ----
 
 # Shows TOUR.md, or only the section whose heading starts with the given word.
@@ -621,7 +672,7 @@ cmd_tour() {
 
 # ------------------------------------------------------------------ main ----
 
-usage() { sed -n '3,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 while getopts "nh" opt; do
 	case "$opt" in
@@ -657,6 +708,7 @@ case "${1:-install}" in
 	packages) cmd_packages ;;
 	shell) cmd_shell ;;
 	fonts) cmd_fonts ;;
+	ghostty) cmd_ghostty ;;
 	theme) cmd_theme "${2:-}" ;;
 	*) usage >&2; exit 2 ;;
 esac
