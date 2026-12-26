@@ -1,0 +1,32 @@
+# Esper Helix. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#121417"
+foreground = "#E3EDFF"
+
+[colors.cursor]
+text = "#121417"
+cursor = "#FF8147"
+
+[colors.selection]
+text = "#E3EDFF"
+background = "#71402A"
+
+[colors.normal]
+black = "#7987B6"
+red = "#F74163"
+green = "#A6E22E"
+yellow = "#F7B83D"
+blue = "#4591B2"
+magenta = "#BD93F9"
+cyan = "#FF8147"
+white = "#7987B6"
+
+[colors.bright]
+black = "#94A1C8"
+red = "#F17592"
+green = "#C1E78C"
+yellow = "#EED094"
+blue = "#6DA8C5"
+magenta = "#CAB3FB"
+cyan = "#F5A787"
+white = "#E3EDFF"

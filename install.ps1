@@ -62,6 +62,18 @@ function Get-Manifest {
         }
     }
 
+    # Color schemes for Windows Terminal, as a settings fragment: it adds them
+    # to the list without touching your own settings.json.
+    if ($env:LOCALAPPDATA) {
+        $wt = Join-Path (Join-Path $env:LOCALAPPDATA 'Packages') 'Microsoft.WindowsTerminal_8wekyb3d8bbwe'
+        if ((Test-Path $wt) -or (Get-Command wt -ErrorAction SilentlyContinue)) {
+            $entries += @{
+                Src = 'terminal/windows-terminal/esper.json'
+                Dst = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\dotfiles\esper.json'
+            }
+        }
+    }
+
     foreach ($e in $entries) {
         $e.Src = Join-Path $Dotfiles $e.Src
         $e

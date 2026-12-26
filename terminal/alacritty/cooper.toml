@@ -1,0 +1,32 @@
+# Esper Cooper. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#121416"
+foreground = "#EBE8E1"
+
+[colors.cursor]
+text = "#121416"
+cursor = "#DCA24A"
+
+[colors.selection]
+text = "#EBE8E1"
+background = "#634D2B"
+
+[colors.normal]
+black = "#8F959A"
+red = "#DD6D41"
+green = "#B5CFA5"
+yellow = "#E27D3C"
+blue = "#9FBFD4"
+magenta = "#9FBFD4"
+cyan = "#DCA24A"
+white = "#8F959A"
+
+[colors.bright]
+black = "#ABAEAF"
+red = "#E19271"
+green = "#D5DEC9"
+yellow = "#E5A276"
+blue = "#C9D6DB"
+magenta = "#C9D6DB"
+cyan = "#E2BE86"
+white = "#EBE8E1"

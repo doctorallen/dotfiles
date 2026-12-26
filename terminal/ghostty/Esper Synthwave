@@ -1,0 +1,23 @@
+# Built from Esper Themes by scripts/build-terminal-themes.js.
+palette = 0=#8E8BB3
+palette = 1=#F2559E
+palette = 2=#7CE3EC
+palette = 3=#FF8B55
+palette = 4=#8F75FF
+palette = 5=#F25AA9
+palette = 6=#3FD8EA
+palette = 7=#8E8BB3
+palette = 8=#A9A7CA
+palette = 9=#EF81BB
+palette = 10=#BCE6F7
+palette = 11=#F7AC91
+palette = 12=#A592FF
+palette = 13=#EF85C3
+palette = 14=#A4E2F7
+palette = 15=#E7E8FF
+background = #141024
+foreground = #E7E8FF
+cursor-color = #3FD8EA
+cursor-text = #141024
+selection-background = #256073
+selection-foreground = #E7E8FF

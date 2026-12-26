@@ -1,0 +1,32 @@
+# Esper Oblivion. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#0F1518"
+foreground = "#DCE6EA"
+
+[colors.cursor]
+text = "#0F1518"
+cursor = "#3FB6C9"
+
+[colors.selection]
+text = "#DCE6EA"
+background = "#22555F"
+
+[colors.normal]
+black = "#748F9A"
+red = "#FF5A30"
+green = "#CDBE95"
+yellow = "#FF9A3C"
+blue = "#5FD3E4"
+magenta = "#EC5C30"
+cyan = "#3FB6C9"
+white = "#748F9A"
+
+[colors.bright]
+black = "#93A9B2"
+red = "#F58468"
+green = "#D6D6C8"
+yellow = "#EFBC8A"
+blue = "#AADEE8"
+magenta = "#E78568"
+cyan = "#86CCD8"
+white = "#DCE6EA"

@@ -1,0 +1,32 @@
+# Esper Replicant. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#121417"
+foreground = "#D9E0E4"
+
+[colors.cursor]
+text = "#121417"
+cursor = "#FFB000"
+
+[colors.selection]
+text = "#D9E0E4"
+background = "#71520E"
+
+[colors.normal]
+black = "#7D8792"
+red = "#E45838"
+green = "#66E066"
+yellow = "#FF5500"
+blue = "#3ED4E8"
+magenta = "#3ED4E8"
+cyan = "#FFB000"
+white = "#7D8792"
+
+[colors.bright]
+black = "#99A2AB"
+red = "#E1816C"
+green = "#9AE09F"
+yellow = "#F28650"
+blue = "#9BDBE6"
+magenta = "#9BDBE6"
+cyan = "#EACA7D"
+white = "#D9E0E4"

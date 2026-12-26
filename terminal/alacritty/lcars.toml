@@ -1,0 +1,32 @@
+# Esper LCARS. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#09131A"
+foreground = "#F3F4F7"
+
+[colors.cursor]
+text = "#09131A"
+cursor = "#FF977B"
+
+[colors.selection]
+text = "#F3F4F7"
+background = "#423244"
+
+[colors.normal]
+black = "#1C3C55"
+red = "#C47D69"
+green = "#D29B7F"
+yellow = "#EB943A"
+blue = "#8899FF"
+magenta = "#C082A9"
+cyan = "#37A6D1"
+white = "#D2D5DF"
+
+[colors.bright]
+black = "#6D748C"
+red = "#FF977B"
+green = "#FCC19F"
+yellow = "#EDB378"
+blue = "#41C4F7"
+magenta = "#BAA4E5"
+cyan = "#41C4F7"
+white = "#F3F4F7"

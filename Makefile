@@ -23,6 +23,7 @@ help: ## Show this help
 	@echo "  packages   Install the base packages for this OS (brew / apt / winget)"
 	@echo "  shell      Make zsh your login shell"
 	@echo "  fonts      Install the Hack Nerd Font that the prompt's icons need"
+	@echo "  theme      Choose the prompt's colors (or: make theme NAME=lcars)"
 	@echo "  tour       Show what this setup includes and how to use it"
 
 install:
@@ -52,7 +53,10 @@ shell:
 fonts:
 	@$(RUN) fonts
 
+theme:
+	@$(RUN) theme $(NAME)
+
 tour:
 	@$(RUN) tour
 
-.PHONY: help install dry-run deps link status unlink packages shell fonts tour
+.PHONY: help install dry-run deps link status unlink packages shell fonts theme tour

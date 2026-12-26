@@ -1,0 +1,32 @@
+# Esper Synthwave. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#141024"
+foreground = "#E7E8FF"
+
+[colors.cursor]
+text = "#141024"
+cursor = "#3FD8EA"
+
+[colors.selection]
+text = "#E7E8FF"
+background = "#256073"
+
+[colors.normal]
+black = "#8E8BB3"
+red = "#F2559E"
+green = "#7CE3EC"
+yellow = "#FF8B55"
+blue = "#8F75FF"
+magenta = "#F25AA9"
+cyan = "#3FD8EA"
+white = "#8E8BB3"
+
+[colors.bright]
+black = "#A9A7CA"
+red = "#EF81BB"
+green = "#BCE6F7"
+yellow = "#F7AC91"
+blue = "#A592FF"
+magenta = "#EF85C3"
+cyan = "#A4E2F7"
+white = "#E7E8FF"

@@ -189,6 +189,12 @@ Powerlevel10k shows, left to right: the OS icon, the current folder and the
 git branch with its state. On the right, when relevant: how long the last
 command took, background jobs, and the active Python, Node or Go environment.
 
+| Command | What it does |
+|---|---|
+| `theme` | List the prompt's color themes |
+| `theme lcars` | Switch to one now and keep it (Tab completes the names) |
+| `theme default` | Go back to the colors in `.p10k.zsh` |
+
 `p10k configure` reruns the style wizard. Icons need Hack Nerd Font selected
 in the terminal (`make fonts`).
 
