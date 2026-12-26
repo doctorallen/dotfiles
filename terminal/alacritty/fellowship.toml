@@ -1,0 +1,32 @@
+# Esper Fellowship. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#F1E8C8"
+foreground = "#29341D"
+
+[colors.cursor]
+text = "#F1E8C8"
+cursor = "#405E2A"
+
+[colors.selection]
+text = "#29341D"
+background = "#AAB189"
+
+[colors.normal]
+black = "#4F5638"
+red = "#8D3C28"
+green = "#405E2A"
+yellow = "#664317"
+blue = "#354A1F"
+magenta = "#664317"
+cyan = "#405E2A"
+white = "#4F5638"
+
+[colors.bright]
+black = "#384228"
+red = "#653924"
+green = "#324522"
+yellow = "#413A1B"
+blue = "#2E3D1E"
+magenta = "#413A1B"
+cyan = "#324522"
+white = "#29341D"

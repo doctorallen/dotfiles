@@ -2,7 +2,7 @@
 
 What this setup gives you and how to use it. Run `tour` in zsh to read this
 page in the terminal, or `tour vim` (or `shell`, `fzf`, `zoxide`, `git`,
-`tools`, `prompt`, `dotfiles`) for one section. On Windows only the Vim, Git
+`tools`, `prompt`, `ghostty`, `dotfiles`) for one section. On Windows only the Vim, Git
 and Tools sections apply.
 
 ## Shell
@@ -189,8 +189,25 @@ Powerlevel10k shows, left to right: the OS icon, the current folder and the
 git branch with its state. On the right, when relevant: how long the last
 command took, background jobs, and the active Python, Node or Go environment.
 
+| Command | What it does |
+|---|---|
+| `theme` | List the prompt's color themes |
+| `theme lcars` | Switch to one now and keep it (Tab completes the names) |
+| `theme default` | Go back to the colors in `.p10k.zsh` |
+
 `p10k configure` reruns the style wizard. Icons need Hack Nerd Font selected
 in the terminal (`make fonts`).
+
+## Ghostty
+
+| Key (macOS / Linux) | What it does |
+|---|---|
+| Ctrl-\` | Drop a terminal from the top of the screen, from any app |
+| Cmd-Shift-, / Ctrl-Shift-, | Reload the config |
+| `ghostty +list-themes` | Browse the themes, Esper ones included |
+| `ghostty +list-keybinds` | Every shortcut |
+
+Selecting text copies it. `make ghostty` installs it.
 
 ## Dotfiles
 

@@ -1,2 +1,4 @@
 # Plugins are installed here by vim-plug (:PlugInstall), not tracked
 .vim/plugged/
+# Ghostty settings for one machine
+terminal/ghostty/local.ghostty

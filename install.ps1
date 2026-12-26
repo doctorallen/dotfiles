@@ -10,6 +10,7 @@
     unlink     remove the symlinks this script created
     packages   install the base packages with winget, then the font
     fonts      install the Hack Nerd Font for the current user
+    ghostty    how to run Ghostty on Windows (there is no official build)
     tour       show TOUR.md, the guide to what this setup includes
 
     Creating symlinks on Windows needs either Developer Mode
@@ -22,7 +23,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('install', 'deps', 'link', 'status', 'unlink', 'packages', 'fonts', 'tour')]
+    [ValidateSet('install', 'deps', 'link', 'status', 'unlink', 'packages', 'fonts', 'ghostty', 'tour')]
     [string]$Command = 'install',
 
     [switch]$DryRun
@@ -59,6 +60,18 @@ function Get-Manifest {
         }
         else {
             Say Blue 'skip' 'VS Code not found, leaving its settings alone'
+        }
+    }
+
+    # Color schemes for Windows Terminal, as a settings fragment: it adds them
+    # to the list without touching your own settings.json.
+    if ($env:LOCALAPPDATA) {
+        $wt = Join-Path (Join-Path $env:LOCALAPPDATA 'Packages') 'Microsoft.WindowsTerminal_8wekyb3d8bbwe'
+        if ((Test-Path $wt) -or (Get-Command wt -ErrorAction SilentlyContinue)) {
+            $entries += @{
+                Src = 'terminal/windows-terminal/esper.json'
+                Dst = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\dotfiles\esper.json'
+            }
         }
     }
 
@@ -245,6 +258,11 @@ switch ($Command) {
     'deps'     { Invoke-Deps }
     'packages' { Invoke-Packages; Invoke-Fonts }
     'fonts'    { Invoke-Fonts }
+    'ghostty'  {
+        Say Yellow 'note' 'Ghostty has no official Windows build. Two ways to go:'
+        Say Yellow '' '  - inside WSL: run "make ghostty" there; its window opens on this desktop'
+        Say Yellow '' '  - Windows Terminal with the same colors: .\install.ps1 link'
+    }
     'status'   { Get-Manifest | ForEach-Object { Invoke-Status $_ } }
     'unlink'   { Get-Manifest | ForEach-Object { Invoke-Unlink $_ } }
     'link'     { Get-Manifest | ForEach-Object { Invoke-Link $_ } }

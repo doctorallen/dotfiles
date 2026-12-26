@@ -1,0 +1,32 @@
+# Esper Bluey. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#FFF9D8"
+foreground = "#040620"
+
+[colors.cursor]
+text = "#FFF9D8"
+cursor = "#403F65"
+
+[colors.selection]
+text = "#040620"
+background = "#B3AFAA"
+
+[colors.normal]
+black = "#403F65"
+red = "#881716"
+green = "#1C4960"
+yellow = "#7B2E00"
+blue = "#403F65"
+magenta = "#00487B"
+cyan = "#403F65"
+white = "#403F65"
+
+[colors.bright]
+black = "#282849"
+red = "#601219"
+green = "#122E46"
+yellow = "#57220A"
+blue = "#282849"
+magenta = "#01315B"
+cyan = "#282849"
+white = "#040620"

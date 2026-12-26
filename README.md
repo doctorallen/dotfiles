@@ -17,8 +17,9 @@ make install
 No `make` yet? `./install.sh` does the same thing, and `./install.sh packages`
 installs `make` on Linux.
 
-`make install` ends by offering to make zsh your login shell. Say no and you
-can do it later with `make shell`.
+`make install` ends with two questions: which [prompt theme](#prompt-and-terminal-themes)
+you want, and whether to make zsh your login shell. Skip either and you can do
+it later with `make theme` or `make shell`.
 
 ### Windows
 
@@ -77,9 +78,11 @@ available through WSL.
 | `make packages` | Install the base packages (Homebrew, apt/dnf/pacman)            |
 | `make shell`    | Make zsh your login shell                                       |
 | `make fonts`    | Install the Hack Nerd Font (Linux desktops; see WSL above)      |
+| `make ghostty`  | Install [Ghostty](#ghostty) and link its config                  |
+| `make theme`    | Choose the prompt's colors, or name them: `make theme NAME=lcars` |
 | `make tour`     | Show [TOUR.md](TOUR.md): what the setup includes and how to use it |
 
-`install.ps1` takes the same names, apart from `shell`: `.\install.ps1 status`,
+`install.ps1` takes the same names, apart from `shell` and `theme`: `.\install.ps1 status`,
 `.\install.ps1 link -DryRun`, and so on.
 
 Nothing is ever deleted. A file that is already where a link should go is
@@ -95,6 +98,9 @@ moved to `~/.dotfiles-backup/<timestamp>/` first.
 | `.bash_aliases`             | `~/.bash_aliases`         |                              |
 | `zsh/.zshrc`                | `~/.zshrc`                |                              |
 | `zsh/.zsh/.p10k.zsh`        | `~/.zsh/.p10k.zsh`        |                              |
+| `zsh/.zsh/p10k-theme.zsh`   | `~/.zsh/p10k-theme.zsh`   |                              |
+| `zsh/.zsh/p10k-themes/`     | `~/.zsh/p10k-themes`      |                              |
+| `terminal/`                 | see [below](#prompt-and-terminal-themes) | see below     |
 | `vscode/settings.json`      | VS Code user dir          | `%APPDATA%\Code\User`        |
 | `vscode/snippets/`          | VS Code user dir          | `%APPDATA%\Code\User`        |
 | `vscode/colors/helix-theme` | `~/.vscode/extensions`    | `~\.vscode\extensions`       |
@@ -106,6 +112,71 @@ To manage another file, add it to the repo and add one line to `manifest` in
 `install.sh` (and `Get-Manifest` in `install.ps1` if it applies to Windows).
 
 `iterm2/` is not linked: import it from iTerm2's settings.
+
+## Prompt and terminal themes
+
+Eleven [Esper Themes](https://github.com/doctorallen/esper-themes) for the
+powerlevel10k prompt: `lcars`, `replicant`, `oblivion`, `synthwave`, `tomcat`,
+`cooper`, `razorback`, `bluey-night` and `helix`, and two for light terminals,
+`fellowship` and `bluey`.
+
+`make install` asks which one you want, and `make theme` asks again. In zsh,
+`theme` lists them, `theme lcars` switches at once, and `theme default` goes
+back to the colors in `.p10k.zsh`. The choice is kept in `~/.zsh/p10k-theme`,
+which is not tracked, so each machine can have its own. The themes are colors
+only; the prompt's layout stays in `.p10k.zsh`.
+
+They are 24-bit colors. A terminal that doesn't say it supports those (through
+`COLORTERM`) gets the nearest of the 256 instead.
+
+The same themes come as color schemes for the terminals. `make link` adds them
+to each one it finds installed, and you choose one there:
+
+| Terminal         | Installed as                    | To use one                                         |
+| ---------------- | ------------------------------- | -------------------------------------------------- |
+| iTerm2           | profiles, `Esper LCARS` etc.    | Settings > Profiles, or import a file from `terminal/iterm2/presets/` into a profile of your own |
+| Ghostty          | `~/.config/ghostty/themes/`     | `theme = Esper LCARS`, which is already set        |
+| kitty            | `~/.config/kitty/esper/`        | `include esper/lcars.conf`                         |
+| Alacritty        | `~/.config/alacritty/esper/`    | under `[general]`: `import = ["~/.config/alacritty/esper/lcars.toml"]` |
+| Windows Terminal | a settings fragment (`install.ps1`) | Settings > Defaults > Appearance > Color scheme |
+
+After the themes change, rebuild all of it with:
+
+```sh
+node scripts/build-terminal-themes.js
+```
+
+## Ghostty
+
+`make ghostty` installs [Ghostty](https://ghostty.org) and links
+`~/.config/ghostty` to `terminal/ghostty/`. Once it is installed, `make install`
+keeps the link too.
+
+| Platform         | What `make ghostty` does                                         |
+| ---------------- | ---------------------------------------------------------------- |
+| macOS            | Installs the Homebrew cask                                       |
+| Ubuntu 26.04+    | `apt`                                                            |
+| Arch, openSUSE   | `pacman`, `zypper`                                               |
+| Other Linux      | The `ghostty` snap where there is snap, otherwise a link to the [install page](https://ghostty.org/docs/install/binary) |
+| WSL              | As on Linux, without the snap; the window is drawn by WSLg       |
+| Windows          | No official build. Use it in WSL, or Windows Terminal with the same colors |
+
+Fedora, and Ubuntu and Debian versions without a package, have community builds
+listed on that install page. The installer leaves those to you.
+
+The config follows the iTerm2 setup: Hack Nerd Font at 20, select to copy, and
+ctrl+\` for a terminal that drops from the top of the screen. The theme is LCARS.
+Put settings for one machine in `~/.config/ghostty/local.ghostty`, which is not
+tracked:
+
+```
+font-size = 15
+theme = Esper Helix
+```
+
+It needs Ghostty 1.2.3 or newer, for the `config.ghostty` file name. On macOS a
+config in `~/Library/Application Support/com.mitchellh.ghostty/` is read last
+and wins over this one.
 
 ## Vim colors
 

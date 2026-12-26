@@ -188,6 +188,8 @@ function tour() {
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.zsh/.p10k.zsh ]] || source ~/.zsh/.p10k.zsh
+# Its colors: `theme` lists the Esper Themes, `theme lcars` picks one.
+[[ ! -f ~/.zsh/p10k-theme.zsh ]] || source ~/.zsh/p10k-theme.zsh
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm

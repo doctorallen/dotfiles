@@ -1,0 +1,32 @@
+# Esper Tomcat. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#0F160F"
+foreground = "#CCFA7B"
+
+[colors.cursor]
+text = "#0F160F"
+cursor = "#6FD96C"
+
+[colors.selection]
+text = "#CCFA7B"
+background = "#356434"
+
+[colors.normal]
+black = "#82AA51"
+red = "#ED5D3A"
+green = "#8CE87C"
+yellow = "#F0BF47"
+blue = "#8CE87C"
+magenta = "#D89D31"
+cyan = "#6FD96C"
+white = "#82AA51"
+
+[colors.bright]
+black = "#9CC660"
+red = "#E38C4E"
+green = "#B2F37B"
+yellow = "#DAE266"
+blue = "#B2F37B"
+magenta = "#D4BE4B"
+cyan = "#A7ED75"
+white = "#CCFA7B"

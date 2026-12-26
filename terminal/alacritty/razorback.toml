@@ -1,0 +1,32 @@
+# Esper Razorback. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#10141A"
+foreground = "#D9E0E4"
+
+[colors.cursor]
+text = "#10141A"
+cursor = "#9AD0EA"
+
+[colors.selection]
+text = "#D9E0E4"
+background = "#475F6D"
+
+[colors.normal]
+black = "#6F93AE"
+red = "#FF5A4F"
+green = "#7ED37A"
+yellow = "#E8B75A"
+blue = "#5AA9DE"
+magenta = "#D4922C"
+cyan = "#9AD0EA"
+white = "#6F93AE"
+
+[colors.bright]
+black = "#94AEC1"
+red = "#F28983"
+green = "#ACDAAF"
+yellow = "#E0CEA6"
+blue = "#8DBFE0"
+magenta = "#D6B176"
+cyan = "#C0DAE6"
+white = "#D9E0E4"

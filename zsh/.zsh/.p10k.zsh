@@ -353,11 +353,11 @@
     fi
 
     # Styling for different parts of Git status.
-    local       meta='%7F' # white foreground
-    local      clean='%0F' # black foreground
-    local   modified='%0F' # black foreground
-    local  untracked='%0F' # black foreground
-    local conflicted='%1F' # red foreground
+    local       meta=${P10K_GIT_INK:-%7F} # white foreground, or the theme's
+    local      clean=${P10K_GIT_INK:-%0F} # black foreground, or the theme's
+    local   modified=${P10K_GIT_INK:-%0F} # black foreground, or the theme's
+    local  untracked=${P10K_GIT_INK:-%0F} # black foreground, or the theme's
+    local conflicted=${P10K_GIT_INK:-%1F} # red foreground, or the theme's
 
     local res
     local where  # branch or tag

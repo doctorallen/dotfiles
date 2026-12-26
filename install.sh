@@ -5,7 +5,8 @@
 #
 # Usage: ./install.sh [-n] <command>
 #
-#   install    link + deps, then offer to make zsh your login shell (the default)
+#   install    link + deps, then offer a prompt theme and zsh as your login
+#              shell (the default)
 #   deps       fetch oh-my-zsh, powerlevel10k and the vim plugins
 #   link       symlink everything into $HOME, backing up what is already there
 #   status     show what is linked, what differs and what is missing
@@ -13,6 +14,8 @@
 #   packages   install the base packages for this OS
 #   shell      make zsh your login shell
 #   fonts      install the Hack Nerd Font that the prompt's icons need
+#   ghostty    install the Ghostty terminal and link its config
+#   theme      choose the prompt's colors, or name them: theme lcars
 #   tour       show TOUR.md, or one section of it: tour vim
 #
 #   -n         dry run: print what would happen, change nothing
@@ -111,6 +114,10 @@ manifest() {
 	entry .vim                  "$HOME/.vim"
 	entry zsh/.zshrc            "$HOME/.zshrc"
 	entry zsh/.zsh/.p10k.zsh    "$HOME/.zsh/.p10k.zsh"
+	entry zsh/.zsh/p10k-theme.zsh  "$HOME/.zsh/p10k-theme.zsh"
+	entry zsh/.zsh/p10k-themes  "$HOME/.zsh/p10k-themes"
+
+	terminal_manifest
 
 	local code_dir
 	code_dir="$(vscode_user_dir)"
@@ -123,6 +130,32 @@ manifest() {
 	else
 		info "skip" "VS Code not found, leaving its settings alone"
 	fi
+}
+
+# The terminals installed here: all of Ghostty's config, and Esper color schemes
+# for the others. A linked scheme is only made available: which one the terminal
+# uses is set in that terminal.
+terminal_manifest() {
+	local config="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+	if [ "$OS" = macos ] && has_app iTerm; then
+		entry terminal/iterm2/esper-profiles.json \
+			"$HOME/Library/Application Support/iTerm2/DynamicProfiles/esper-profiles.json"
+	fi
+	if has_app Ghostty || has_program ghostty; then
+		entry terminal/ghostty    "$config/ghostty"
+	fi
+	if has_app kitty || has_program kitty; then
+		entry terminal/kitty      "$config/kitty/esper"
+	fi
+	if has_app Alacritty || has_program alacritty; then
+		entry terminal/alacritty  "$config/alacritty/esper"
+	fi
+}
+
+has_program() { command -v "$1" >/dev/null 2>&1; }
+has_app() {
+	[ "$OS" = macos ] && { [ -d "/Applications/$1.app" ] || [ -d "$HOME/Applications/$1.app" ]; }
 }
 
 entry() {
@@ -303,6 +336,109 @@ offer_shell() {
 	fi
 }
 
+# ---------------------------------------------------------- prompt theme ----
+
+THEME_DIR="$DOTFILES/zsh/.zsh/p10k-themes"
+readonly THEME_DIR
+# Which theme this machine uses. Not tracked, so machines can differ.
+THEME_CHOICE="$HOME/.zsh/p10k-theme"
+readonly THEME_CHOICE
+
+theme_names() {
+	local file
+	for file in "$THEME_DIR"/*.zsh; do
+		basename "$file" .zsh
+	done
+}
+
+# One color from a theme file, as "r;g;b" for a terminal escape.
+theme_rgb() {
+	local hex
+	hex="$(sed -n "s/^  $2  *'#\(.*\)'\$/\1/p" "$THEME_DIR/$1.zsh")"
+	printf '%d;%d;%d' "0x${hex:0:2}" "0x${hex:2:2}" "0x${hex:4:2}"
+}
+
+# A small prompt in the theme's colors.
+theme_sample() {
+	local role text
+	for role in os dir clean modified conflict; do
+		case "$role" in
+			os) text=' $ ' ;;
+			dir) text=' ~/dotfiles ' ;;
+			clean) text=' master ' ;;
+			modified) text=' !2 ' ;;
+			conflict) text=' ~1 ' ;;
+		esac
+		printf '\033[48;2;%sm\033[38;2;%sm%s' \
+			"$(theme_rgb "$1" "$role")" "$(theme_rgb "$1" "${role}_ink")" "$text"
+	done
+	printf '\033[0m'
+}
+
+set_theme() {
+	if [ "$1" = default ]; then
+		quiet_run rm -f "$THEME_CHOICE"
+	elif [ -f "$THEME_DIR/$1.zsh" ]; then
+		quiet_run mkdir -p "$(dirname "$THEME_CHOICE")"
+		if [ "$DRY_RUN" != 1 ]; then printf '%s\n' "$1" > "$THEME_CHOICE"; fi
+	else
+		fail "error" "no prompt theme called '$1'. There are: default $(theme_names | tr '\n' ' ')"
+		exit 2
+	fi
+	good "theme" "$1: open a new terminal to see it, or run 'theme $1' in this one"
+}
+
+cmd_theme() {
+	local names name answer i=0
+
+	if [ -n "${1:-}" ]; then
+		set_theme "$1"
+		return 0
+	fi
+
+	names="$(theme_names)"
+	if [ ! -t 0 ] || [ ! -t 1 ]; then
+		printf '%s\n' default "$names"
+		return 0
+	fi
+
+	printf '\nPrompt themes, from Esper Themes:\n\n'
+	printf '  %2d  %s\n' 0 "default (the colors in .p10k.zsh)"
+	for name in $names; do
+		i=$((i + 1))
+		printf '  %2d  %-12s %s\n' "$i" "$name" "$(theme_sample "$name")"
+	done
+	while :; do
+		printf '\nNumber or name, or Enter to leave it as it is: '
+		read -r answer || answer=''
+		case "$answer" in
+			'')
+				info "skip" "left the prompt theme alone: run 'make theme' to change it later"
+				return 0
+				;;
+			0) name=default ;;
+			*[!0-9]*) name="$answer" ;;
+			*) name="$(printf '%s\n' "$names" | sed -n "${answer}p")" ;;
+		esac
+		if [ "$name" = default ] || printf '%s\n' "$names" | grep -qxF -- "${name:-?}"; then
+			set_theme "$name"
+			return 0
+		fi
+		warn "note" "there is no theme '$answer'"
+	done
+}
+
+# Part of 'install': ask once, and never hang a script without a terminal.
+offer_theme() {
+	if [ -f "$THEME_CHOICE" ]; then
+		good "ok" "prompt theme: $(cat "$THEME_CHOICE")"
+	elif [ "$DRY_RUN" = 1 ] || [ ! -t 0 ] || [ ! -t 1 ]; then
+		info "note" "the prompt has themes: run 'make theme' to choose one"
+	else
+		cmd_theme
+	fi
+}
+
 cmd_link() {
 	MODE=link
 	manifest
@@ -455,6 +591,57 @@ cmd_fonts() {
 	esac
 }
 
+# --------------------------------------------------------------- ghostty ----
+
+# Only from Homebrew and the distro's own packages (or Ghostty's snap). For the
+# rest there are community builds, which are yours to choose: see the README.
+cmd_ghostty() {
+	if has_app Ghostty || has_program ghostty; then
+		good "ok" "Ghostty is installed"
+	elif [ "$OS" = macos ]; then
+		has_program brew || { fail "error" "Homebrew is not installed: see https://brew.sh"; exit 1; }
+		info "install" "Ghostty (Homebrew cask)"
+		brew_install --cask ghostty
+	elif has_program apt-cache && apt-cache policy ghostty 2>/dev/null | grep -q 'Candidate: [0-9]'; then
+		info "install" "Ghostty (apt)"
+		as_root apt-get install -y ghostty
+	elif has_program pacman; then
+		info "install" "Ghostty (pacman)"
+		as_root pacman -S --needed --noconfirm ghostty
+	elif has_program zypper; then
+		info "install" "Ghostty (zypper)"
+		as_root zypper install -y ghostty
+	elif has_program snap && [ "$OS" = linux ]; then
+		info "install" "Ghostty (snap)"
+		as_root snap install ghostty --classic
+	else
+		warn "note" "no package for this system: see https://ghostty.org/docs/install/binary"
+		warn "" "then run 'make ghostty' again to link its config"
+		return 0
+	fi
+
+	if [ "$PROBLEMS" -eq 0 ]; then
+		MODE=link
+		entry terminal/ghostty "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty"
+	fi
+	if [ "$OS" = wsl ]; then
+		info "note" "Ghostty's window is drawn by WSLg: it needs Windows 11, or an up-to-date Windows 10"
+		info "" "Its font has to be installed inside WSL as well (~/.local/share/fonts)"
+	fi
+	cmd_ghostty_overrides
+}
+
+# On macOS Ghostty reads this second place last, so a file there wins.
+cmd_ghostty_overrides() {
+	local dir="$HOME/Library/Application Support/com.mitchellh.ghostty" file
+	[ "$OS" = macos ] || return 0
+	for file in "$dir/config.ghostty" "$dir/config"; do
+		if [ -s "$file" ]; then
+			warn "note" "$(short "$file") overrides the linked config: move it away if you don't want that"
+		fi
+	done
+}
+
 # ------------------------------------------------------------------ tour ----
 
 # Shows TOUR.md, or only the section whose heading starts with the given word.
@@ -485,7 +672,7 @@ cmd_tour() {
 
 # ------------------------------------------------------------------ main ----
 
-usage() { sed -n '3,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 while getopts "nh" opt; do
 	case "$opt" in
@@ -513,7 +700,7 @@ case "$OS" in
 esac
 
 case "${1:-install}" in
-	install) cmd_link; cmd_deps; offer_shell ;;
+	install) cmd_link; cmd_deps; offer_theme; offer_shell ;;
 	deps) cmd_deps ;;
 	link) cmd_link ;;
 	status) cmd_status ;;
@@ -521,6 +708,8 @@ case "${1:-install}" in
 	packages) cmd_packages ;;
 	shell) cmd_shell ;;
 	fonts) cmd_fonts ;;
+	ghostty) cmd_ghostty ;;
+	theme) cmd_theme "${2:-}" ;;
 	*) usage >&2; exit 2 ;;
 esac
 

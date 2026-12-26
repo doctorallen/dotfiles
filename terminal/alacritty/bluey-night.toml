@@ -1,0 +1,32 @@
+# Esper Bluey Night. Built from Esper Themes by scripts/build-terminal-themes.js.
+[colors.primary]
+background = "#0C112C"
+foreground = "#FFF9D8"
+
+[colors.cursor]
+text = "#0C112C"
+cursor = "#83BBE3"
+
+[colors.selection]
+text = "#FFF9D8"
+background = "#3C5575"
+
+[colors.normal]
+black = "#75A6BE"
+red = "#D56362"
+green = "#D2EBFD"
+yellow = "#FFB070"
+blue = "#75A6BE"
+magenta = "#EDCE74"
+cyan = "#83BBE3"
+white = "#75A6BE"
+
+[colors.bright]
+black = "#9EBFC6"
+red = "#E08980"
+green = "#EDF3E7"
+yellow = "#FFD19F"
+blue = "#9EBFC6"
+magenta = "#F8E8B0"
+cyan = "#AED1DF"
+white = "#FFF9D8"
