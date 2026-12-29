@@ -34,7 +34,7 @@ BACKUP_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 readonly BACKUP_DIR
 
 DRY_RUN=0
-MODE=link
+MODE="link"
 BACKED_UP=0
 PROBLEMS=0
 NOT_LINKED=0
@@ -279,6 +279,8 @@ cmd_deps() {
 	if ! command -v vim >/dev/null 2>&1; then
 		warn "note" "vim is not installed: run 'make packages', then 'make deps'"
 	elif ! is_our_link "$DOTFILES/.vimrc" "$HOME/.vimrc"; then
+		# The ~ is only there to be read.
+		# shellcheck disable=SC2088
 		warn "note" "~/.vimrc is not linked yet: run 'make link', then 'make deps'"
 	else
 		info "deps" "vim plugins (vim-plug)"
@@ -498,7 +500,7 @@ retired() {
 }
 
 cmd_link() {
-	MODE=link
+	MODE="link"
 	manifest
 	retired .bash_aliases
 	if [ "$BACKED_UP" -gt 0 ]; then
@@ -507,13 +509,13 @@ cmd_link() {
 }
 
 cmd_status() {
-	MODE=status
+	MODE="status"
 	info "os" "$OS"
 	manifest
 }
 
 cmd_unlink() {
-	MODE=unlink
+	MODE="unlink"
 	manifest
 	info "note" "earlier versions of your files, if any, are in ~/.dotfiles-backup"
 }
@@ -680,7 +682,7 @@ cmd_ghostty() {
 	fi
 
 	if [ "$PROBLEMS" -eq 0 ]; then
-		MODE=link
+		MODE="link"
 		entry terminal/ghostty "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty"
 	fi
 	if [ "$OS" = wsl ]; then
@@ -839,7 +841,7 @@ cmd_doctor() {
 	local omz="$HOME/.oh-my-zsh" tool key seconds missing="" TIMEFORMAT=%R
 	ADVICE=0
 
-	MODE=status
+	MODE="status"
 	info "os" "$OS"
 	manifest
 	PROBLEMS=$((PROBLEMS + NOT_LINKED))
@@ -872,6 +874,8 @@ cmd_doctor() {
 	fi
 
 	# tmux and Ghostty both read another file that would win over ours.
+	# The ~ is only there to be read.
+	# shellcheck disable=SC2088
 	check "nothing overrides tmux.conf" "~/.tmux.conf is read before ~/.config/tmux: move it to ~/.tmux.local.conf" \
 		test ! -e "$HOME/.tmux.conf"
 	cmd_ghostty_overrides
