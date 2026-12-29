@@ -7,6 +7,8 @@ Microsoft.VisualStudioCode
 junegunn.fzf
 ajeetdsouza.zoxide
 sharkdp.bat
+BurntSushi.ripgrep.MSVC
+dandavison.delta
 eza-community.eza
 charmbracelet.glow
 GitHub.cli

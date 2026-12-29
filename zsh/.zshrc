@@ -166,6 +166,15 @@ if command -v eza >/dev/null; then
     alias tree='ls --tree --git-ignore'
 fi
 
+# atuin: searchable history on Ctrl-R, in place of fzf's. The up arrow keeps
+# stepping through this shell's own history. Settings: terminal/atuin/config.toml
+if (( ! $+commands[atuin] )) && [[ -x $HOME/.atuin/bin/atuin ]]; then
+    path+=($HOME/.atuin/bin)
+fi
+if (( $+commands[atuin] )); then
+    eval "$(atuin init zsh --disable-up-arrow)"
+fi
+
 alias sail='bash vendor/bin/sail'
 
 if [ -f ~/.zsh/aliases ]; then

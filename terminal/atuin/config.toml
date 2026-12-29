@@ -1,0 +1,13 @@
+# Atuin, the shell history behind Ctrl-R. ~/.config/atuin/config.toml links here.
+# Every option: https://docs.atuin.sh/configuration/config/
+
+# History stays on this machine. To share it between machines, set this to true
+# and run `atuin register`; it is encrypted before it leaves.
+auto_sync = false
+update_check = false
+
+# Enter puts the command on the prompt, as fzf does; press it again to run it.
+enter_accept = false
+
+style = "compact"
+inline_height = 20

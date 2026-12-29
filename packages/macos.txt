@@ -9,5 +9,9 @@ zoxide    # z <part of a folder name> jumps to it
 gh        # GitHub CLI
 uv        # Python versions, environments and tools
 bat       # cat with syntax highlighting
+ripgrep   # rg, fast search in files; :Rg in vim uses it
+git-delta # readable diffs, as git's pager
+atuin     # searchable shell history on Ctrl-R
+tmux      # splits and sessions that survive a closed terminal
 eza       # ls with icons, git status and a tree view
 glow      # renders Markdown in the terminal
