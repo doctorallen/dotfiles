@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: shellcheck --severity=warning install.sh scripts/*.sh
+      - name: zsh syntax
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+          for file in zsh/.zshrc zsh/.zsh/.p10k.zsh zsh/.zsh/p10k-theme.zsh; do zsh -n "$file"; done
+
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            brew install --quiet tmux git-delta atuin
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq zsh tmux vim git-delta
+          fi
+      # On macOS this is the bash 3.2 that install.sh is written for.
+      - name: Install, update and switch themes in a throwaway home
+        run: /bin/bash scripts/test.sh
+
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [pwsh, powershell]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Link, twice
+        run: |
+          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File install.ps1 link
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $again = ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File install.ps1 link
+          $again
+          if ($again -match '^(link|backup) ') { throw 'the second run changed something' }
+      - name: Doctor
+        run: ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File install.ps1 doctor
+      - name: A signed commit
+        run: |
+          New-Item -ItemType Directory -Force "$HOME\.ssh" | Out-Null
+          cmd /c "ssh-keygen -q -t ed25519 -N """" -f ""$HOME\.ssh\id_ed25519"""
+          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Bypass -File install.ps1 signing
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git init -q $env:RUNNER_TEMP\repo
+          Set-Location $env:RUNNER_TEMP\repo
+          git commit -q --allow-empty -m signed
+          $trust = git log -1 --format=%G?
+          if ($trust -ne 'G') { throw "expected a good signature, got '$trust'" }
