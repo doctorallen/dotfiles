@@ -2,11 +2,13 @@
 # The names are the same on apt, dnf and pacman. Install with `make packages`.
 git
 vim
+tmux
 zsh
 curl
 make
-# Shell tools that the zsh plugins in .zshrc build on. gh, uv, glow and
-# marp-cli are not packaged under one name everywhere: see the README.
+# Shell tools that the zsh plugins in .zshrc build on. gh, uv, glow,
+# delta, atuin and marp-cli are not packaged under one name everywhere: see the README.
 fzf
 zoxide
 bat
+ripgrep

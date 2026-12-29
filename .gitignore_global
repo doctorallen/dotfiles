@@ -1,0 +1,16 @@
+# Files that no repo should track, on any of my machines.
+# .gitconfig points core.excludesfile here.
+
+# macOS
+.DS_Store
+._*
+.AppleDouble
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Vim
+*.swp
+*.swo
+*~

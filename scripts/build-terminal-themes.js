@@ -8,6 +8,8 @@
 //   terminal/kitty/              themes
 //   terminal/alacritty/          themes
 //   terminal/windows-terminal/   color schemes, as a settings fragment
+//   terminal/tmux/themes/        status bar, borders and messages
+//   terminal/delta/              diff colors for git's pager, one feature a theme
 //
 // Usage: node scripts/build-terminal-themes.js [themes-dir]
 //
@@ -40,6 +42,10 @@ const THEMES = {
   Helix: { os: "Cyan", dir: "Magenta", clean: "Green", modified: "Yellow", conflict: "Red", info: "Blue", muted: "White" },
 };
 
+// Diffs are green and red, whatever those are in the theme. In LCARS the two are
+// nearly the same color, so its additions are blue.
+const DIFF = { LCARS: { plus: "Blue", minus: "BrightRed" } };
+
 const ANSI = ["Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White"];
 const SIXTEEN = [...ANSI, ...ANSI.map((name) => `Bright${name}`)];
 const AA = 4.5;
@@ -71,6 +77,11 @@ function flatten(hex, under) {
   const below = channels(under);
   return toHex(channels(hex).map((v, i) => v * alpha + below[i] * (1 - alpha)));
 }
+
+const mix = (top, under, amount) => {
+  const below = channels(under);
+  return toHex(channels(top).map((v, i) => v * amount + below[i] * (1 - amount)));
+};
 
 function luminance(hex) {
   const [r, g, b] = channels(hex).map((v) => {
@@ -205,6 +216,58 @@ function alacritty(t) {
   );
 }
 
+function tmux(t) {
+  const { os: accent, dir, conflict } = THEMES[t.name];
+  const pick = (role) => (role === "surface" ? t.surface : t.ansi[role]);
+  const on = (back) => `bg=${back},fg=${contrast(t.bg, back) >= contrast(t.fg, back) ? t.bg : t.fg}`;
+  const bar = mix(t.fg, t.bg, 0.1);
+  write(
+    `terminal/tmux/themes/${t.slug}.conf`,
+    `# Esper ${t.name}. ${NOTE}
+set -g status-style "bg=${bar},fg=${t.fg}"
+set -g status-left-style "${on(pick(accent))},bold"
+set -g status-right-style "${on(pick(dir))}"
+set -g window-status-style "bg=${bar},fg=${t.fg}"
+set -g window-status-current-style "${on(pick(accent))},bold"
+set -g window-status-activity-style "bg=${bar},fg=${t.ansi.Red}"
+set -g window-status-bell-style "${on(pick(conflict))}"
+set -g pane-border-style "fg=${mix(t.fg, t.bg, 0.3)}"
+set -g pane-active-border-style "fg=${pick(accent)}"
+set -g message-style "${on(pick(accent))}"
+set -g message-command-style "${on(pick(dir))}"
+set -g mode-style "bg=${t.selection},fg=${t.fg}"
+set -g display-panes-active-colour "${pick(accent)}"
+set -g clock-mode-colour "${pick(accent)}"
+`
+  );
+}
+
+// The code keeps the terminal's own sixteen colors ("ansi"); only what marks a
+// line as added or removed comes from here.
+function delta(t) {
+  const { plus, minus } = DIFF[t.name] || { plus: "Green", minus: "Red" };
+  const [add, del] = [t.ansi[plus], t.ansi[minus]];
+  const quiet = mix(t.fg, t.bg, 0.55);
+  const accent = t.ansi[THEMES[t.name].os];
+  return `[delta "esper-${t.slug}"]
+	${t.light ? "light" : "dark"} = true
+	syntax-theme = ansi
+	plus-style = "syntax ${mix(add, t.bg, 0.16)}"
+	plus-emph-style = "syntax ${mix(add, t.bg, 0.36)}"
+	minus-style = "syntax ${mix(del, t.bg, 0.16)}"
+	minus-emph-style = "syntax ${mix(del, t.bg, 0.36)}"
+	line-numbers-plus-style = "${add}"
+	line-numbers-minus-style = "${del}"
+	line-numbers-zero-style = "${quiet}"
+	line-numbers-left-style = "${quiet}"
+	line-numbers-right-style = "${quiet}"
+	file-style = "bold ${accent}"
+	file-decoration-style = "${accent} ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "${quiet} box"
+`;
+}
+
 // Windows Terminal says "purple" where everyone else says magenta.
 function windowsScheme(t) {
   const out = { name: `Esper ${t.name}`, background: t.bg, foreground: t.fg, cursorColor: t.cursor, selectionBackground: t.selection };
@@ -225,7 +288,9 @@ for (const t of themes) {
   ghostty(t);
   kitty(t);
   alacritty(t);
+  tmux(t);
 }
+write("terminal/delta/esper.gitconfig", `# ${NOTE}\n# .gitconfig includes this and picks one; DELTA_FEATURES, which \`theme\` sets, wins.\n${themes.map(delta).join("\n")}`);
 write(
   "terminal/iterm2/esper-profiles.json",
   JSON.stringify({ Profiles: themes.map((t) => ({ Name: `Esper ${t.name}`, Guid: guid(t.slug), "Dynamic Profile Parent Name": "Default", Tags: ["Esper"], "Use Separate Colors for Light and Dark Mode": false, ...itermColors(t) })) }, null, 2) + "\n"

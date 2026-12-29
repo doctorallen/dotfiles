@@ -5,12 +5,15 @@
 .DESCRIPTION
     install    link + deps (the default)
     deps       fetch the vim plugins
+    update     pull this repo, then update the vim plugins
     link       symlink everything into your profile, backing up what is there
     status     show what is linked, what differs and what is missing
+    doctor     check links, tools and settings, and say how to fix them
     unlink     remove the symlinks this script created
     packages   install the base packages with winget, then the font
     fonts      install the Hack Nerd Font for the current user
     ghostty    how to run Ghostty on Windows (there is no official build)
+    signing    sign git commits with your SSH key
     tour       show TOUR.md, the guide to what this setup includes
 
     Creating symlinks on Windows needs either Developer Mode
@@ -23,7 +26,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('install', 'deps', 'link', 'status', 'unlink', 'packages', 'fonts', 'ghostty', 'tour')]
+    [ValidateSet('install', 'deps', 'update', 'link', 'status', 'doctor', 'unlink', 'packages', 'fonts', 'ghostty', 'signing', 'tour')]
     [string]$Command = 'install',
 
     [switch]$DryRun
@@ -34,6 +37,7 @@ $ErrorActionPreference = 'Stop'
 $Dotfiles = $PSScriptRoot
 $BackupDir = Join-Path (Join-Path $HOME '.dotfiles-backup') (Get-Date -Format 'yyyyMMdd-HHmmss')
 $script:BackedUp = 0
+$script:Problems = 0
 
 function Say([string]$Color, [string]$Tag, [string]$Message) {
     Write-Host ('{0,-8} ' -f $Tag) -ForegroundColor $Color -NoNewline
@@ -45,6 +49,8 @@ function Say([string]$Color, [string]$Tag, [string]$Message) {
 function Get-Manifest {
     $entries = @(
         @{ Src = '.gitconfig'; Dst = Join-Path $HOME '.gitconfig' }
+        @{ Src = '.gitignore_global'; Dst = Join-Path $HOME '.gitignore_global' }
+        @{ Src = 'terminal/delta/esper.gitconfig'; Dst = Join-Path (Join-Path (Join-Path $HOME '.config') 'git') 'esper-delta.gitconfig' }
         @{ Src = '.vimrc';     Dst = Join-Path $HOME '_vimrc' }
         @{ Src = '.vim';       Dst = Join-Path $HOME 'vimfiles' }
     )
@@ -142,6 +148,7 @@ function Invoke-Status($e) {
         Say Green 'linked' $e.Dst
         return
     }
+    $script:Problems++
 
     if (-not $item) {
         Say Yellow 'missing' $e.Dst
@@ -185,6 +192,79 @@ function Invoke-Deps {
         if (-not $DryRun) {
             vim -es -u $vimrc -i NONE -c 'PlugInstall --sync' -c 'qa'
         }
+    }
+}
+
+function Invoke-Update {
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+        throw 'git is required: winget install Git.Git'
+    }
+    Say Blue 'update' $Dotfiles
+    if (-not $DryRun) {
+        # pull.rebase is on in .gitconfig; here the clone only ever moves forward.
+        git -C $Dotfiles -c pull.rebase=false pull --ff-only
+        if ($LASTEXITCODE -ne 0) { Say Red 'failed' "not updated: see git's message above"; $script:Problems++ }
+        # In a new process, so that it is the script that was just pulled.
+        $shell = (Get-Process -Id $PID).Path
+        & $shell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Dotfiles 'install.ps1') install
+        if ($LASTEXITCODE -ne 0) { $script:Problems++ }
+    }
+    if ((Get-Command vim -ErrorAction SilentlyContinue) -and (Test-OurLink (Join-Path $Dotfiles '.vimrc') (Join-Path $HOME '_vimrc'))) {
+        Say Blue 'update' 'vim plugins'
+        if (-not $DryRun) { vim -es -u (Join-Path $HOME '_vimrc') -i NONE -c 'PlugUpdate --sync' -c 'qa' }
+    }
+}
+
+# Sign commits and tags with an SSH key. Written to .gitconfig.local, because
+# git refuses to commit at all on a machine whose key is missing.
+function Invoke-Signing {
+    $key = 'id_ed25519.pub', 'id_ecdsa.pub', 'id_rsa.pub' |
+        ForEach-Object { Join-Path (Join-Path $HOME '.ssh') $_ } |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $key) {
+        throw 'No SSH key in ~\.ssh. Make one with "ssh-keygen -t ed25519", then run signing again.'
+    }
+    $email = git config --global --includes user.email
+    if (-not $email) { throw 'git has no user.email: run .\install.ps1 link first' }
+
+    # git wants forward slashes, and reads a backslash as an escape.
+    $keyPath = $key.Replace('\', '/')
+    $signers = Join-Path (Join-Path (Join-Path $HOME '.config') 'git') 'allowed_signers'
+    $line = '{0} namespaces="git" {1}' -f $email, ((Get-Content $key -TotalCount 1).Split(' ')[0..1] -join ' ')
+    if (-not $DryRun) {
+        $local = Join-Path $HOME '.gitconfig.local'
+        git config --file $local gpg.format ssh
+        git config --file $local user.signingkey $keyPath
+        git config --file $local gpg.ssh.allowedSignersFile $signers.Replace('\', '/')
+        git config --file $local commit.gpgsign true
+        git config --file $local tag.gpgsign true
+        New-Item -ItemType Directory -Force -Path (Split-Path $signers) | Out-Null
+        if (-not (Test-Path $signers) -or (Get-Content $signers) -notcontains $line) {
+            # Not Add-Content: Windows PowerShell 5.1 would pick another encoding.
+            [IO.File]::AppendAllText($signers, "$line`n")
+        }
+    }
+    Say Green 'ok' "commits and tags are signed with $key (set in .gitconfig.local)"
+    Say Blue 'next' 'Add the same key at https://github.com/settings/ssh/new with Key type: Signing Key'
+}
+
+function Invoke-Doctor {
+    Get-Manifest | ForEach-Object { Invoke-Status $_ }
+    if ($script:Problems -gt 0) { Say Red 'fix' "$($script:Problems) not linked: run .\install.ps1 link" }
+
+    $missing = 'git', 'vim', 'fzf', 'zoxide', 'bat', 'rg', 'delta', 'eza', 'gh' |
+        Where-Object { -not (Get-Command $_ -ErrorAction SilentlyContinue) }
+    if ($missing) { Say Yellow 'fix' "not installed, or not on PATH: $($missing -join ', '). Run .\install.ps1 packages" }
+    else { Say Green 'ok' 'all the tools are installed' }
+
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        if ((git version) -match '(\d+)\.(\d+)' -and [version]"$($Matches[1]).$($Matches[2])" -lt [version]'2.35') {
+            Say Yellow 'fix' 'git is older than 2.35, which stops at zdiff3 in .gitconfig: update git'
+        }
+        if ((git config --global --includes --type=bool commit.gpgsign) -eq 'true') { Say Green 'ok' 'commits are signed' }
+        else { Say Blue 'note' 'commits are not signed: .\install.ps1 signing sets that up' }
+        # An unset option is not a failure of this script.
+        $global:LASTEXITCODE = 0
     }
 }
 
@@ -256,6 +336,9 @@ switch ($Command) {
         if ((Get-Command glow -ErrorAction SilentlyContinue) -and -not [Console]::IsOutputRedirected) { glow -p $tour } else { Get-Content $tour }
     }
     'deps'     { Invoke-Deps }
+    'update'   { Invoke-Update }
+    'doctor'   { Invoke-Doctor }
+    'signing'  { Invoke-Signing }
     'packages' { Invoke-Packages; Invoke-Fonts }
     'fonts'    { Invoke-Fonts }
     'ghostty'  {
@@ -272,3 +355,7 @@ switch ($Command) {
 if ($script:BackedUp -gt 0) {
     Say Yellow 'note' "$($script:BackedUp) existing item(s) moved to $BackupDir"
 }
+
+# status only reports; doctor and update say so when something is wrong.
+if ($script:Problems -gt 0 -and $Command -ne 'status') { exit 1 }
+exit 0

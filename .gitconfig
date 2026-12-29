@@ -6,7 +6,13 @@
 [push]
 	default = simple
 [pull]
-	default = simple
+	rebase = true
+[rebase]
+	# Set uncommitted work aside during a rebase, and put it back after
+	autoStash = true
+[rerere]
+	# Remember how a conflict was solved, and solve it that way next time
+	enabled = true
 [status]
 	displaycommentprefix = true
 [alias]
@@ -41,7 +47,8 @@
 	remoteclean = fetch -p 
 	merged = !git branch --merged | grep -v '^\\*'
     notmerged = !git branch -a --no-merge
-	localclean = !git merged | xargs git branch -d
+	# Never the current branch, nor a main one
+	localclean = "!git for-each-ref --merged HEAD --format='%(HEAD)%(refname:short)' refs/heads | sed -n 's/^ //p' | grep -vxE 'main|master|develop' | while read -r b; do git branch -d \"$b\"; done"
 	subupdate = submodule update --init --recursive
 	sync = !git pullbase origin `git rev-parse --abbrev-ref HEAD` && git push origin `git rev-parse --abbrev-ref HEAD`
 	syncup = !git checkout master && git pullbase upstream master && git subupdate
@@ -67,11 +74,20 @@
 	branchls = !git branchliststatus --color=always | sed 's/].*/]/g'
     conflicts = diff --name-only --diff-filter=u
 [core]
-	pager = less -FRSX
+	# delta where it is installed: https://dandavison.github.io/delta
+	pager = "if command -v delta >/dev/null 2>&1; then delta; else less -FRSX; fi"
 	whitespace = fix,-indent-with-non-tab,trailing-space,cr-at-eol
 	fileMode = false
 	ignore = update-index --assume-unchanged
 	excludesfile = ~/.gitignore_global
+[interactive]
+	# The same for the hunks of `git add -p`
+	diffFilter = "if command -v delta >/dev/null 2>&1; then delta --color-only; else cat; fi"
+[delta]
+	# DELTA_FEATURES, which `theme` sets, overrides this
+	features = esper-lcars
+	navigate = true
+	line-numbers = true
 [color]
 	diff = auto
 	status = auto
@@ -81,12 +97,18 @@
 	pager = true
 [merge]
 	ff = false
+	# Conflicts also show the original text. Needs git 2.35.
+	conflictStyle = zdiff3
 [diff]
 	tool = vimdiff
+	algorithm = histogram
 [difftool]
 	prompt = false
 [hub]
 	protocol = ssh
+[include]
+	# Diff colors for delta, one feature for each Esper theme
+	path = ~/.config/git/esper-delta.gitconfig
 [include]
 	# Machine-specific settings that do not belong in the dotfiles repo
 	path = ~/.gitconfig.local

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the Vim colorscheme in .vim/colors/ from its Esper Themes original, so
+// Builds the Vim colorschemes in .vim/colors/ from their Esper Themes originals, so
 // Vim and VS Code agree on what a color is.
 //
 // The themes are read from the extension's built JSON. Every Esper theme has
@@ -18,9 +18,12 @@ const path = require("path");
 
 const OUT = path.join(__dirname, "..", ".vim", "colors");
 
-// The Esper themes to build, by their VS Code label. Any of the others works
-// here too ("LCARS", "Bluey Night"): add its name and run the script.
-const THEMES = ["Helix", "LCARS"];
+// The Esper themes to build, by their VS Code label. These are the ones that
+// build-terminal-themes.js makes, so that `theme` can switch Vim as well.
+const THEMES = [
+  "LCARS", "Replicant", "Oblivion", "Synthwave", "Tomcat", "Cooper", "Razorback", "Bluey Night", "Helix",
+  "Fellowship", "Bluey",
+];
 
 function findThemes() {
   if (process.argv[2]) return path.resolve(process.argv[2]);

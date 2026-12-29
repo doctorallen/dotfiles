@@ -2,7 +2,7 @@
 
 What this setup gives you and how to use it. Run `tour` in zsh to read this
 page in the terminal, or `tour vim` (or `shell`, `fzf`, `zoxide`, `git`,
-`tools`, `prompt`, `ghostty`, `dotfiles`) for one section. On Windows only the Vim, Git
+`tools`, `prompt`, `ghostty`, `tmux`, `dotfiles`) for one section. On Windows only the Vim, Git
 and Tools sections apply.
 
 ## Shell
@@ -37,7 +37,7 @@ A fuzzy finder: type a few letters in any order of appearance to narrow a list.
 
 | Key | What it does |
 |---|---|
-| Ctrl-R | Search command history; Enter puts the command on the prompt |
+| Ctrl-R | Search command history; Enter puts the command on the prompt. With atuin installed, this is atuin (below) |
 | Ctrl-T | Pick a file and insert its path into the command line |
 | Alt-C | Pick a subfolder and `cd` into it |
 | `vim **` then Tab | Pick a file as the argument (works for any command) |
@@ -50,6 +50,18 @@ end, `!word` excludes, and a space between terms means "and".
 git checkout $(git branch | fzf)     # pick a branch
 fzf --preview 'bat --color=always {}'   # browse files with a preview
 ```
+
+## Atuin
+
+Command history that remembers the folder, the time and whether it worked.
+`atuin import auto` brings in the history you already have, once.
+
+| Key or command | What it does |
+|---|---|
+| Ctrl-R | Search all history; Enter puts the command on the prompt |
+| Ctrl-R again, inside the list | Narrow to this machine, session or folder |
+| Up arrow | Steps through this shell's own commands, as before |
+| `atuin stats` | The commands you use most |
 
 ## zoxide
 
@@ -96,12 +108,15 @@ Your own aliases from `.gitconfig`:
 | `git up` | Pull with rebase, update submodules, push |
 | `git today`, `git yesterday` | Your commits as a bullet list (for stand-up) |
 | `git sincelast` | Commits since the last tag |
-| `git merged`, `git localclean` | List, then delete, local branches already merged |
+| `git merged`, `git localclean` | List, then delete, local branches already merged (`main`, `master` and `develop` are kept) |
 | `git remoteclean` | Drop references to branches deleted on the remote |
 | `git conflicts` | Files with merge conflicts |
 | `git root` | Path of the repository root |
 
 `git config --get-regexp '^alias'` lists all of them.
+
+Diffs open in delta where it is installed: `n` and `N` jump between files, and
+`q` leaves. `make signing` signs your commits with your SSH key.
 
 ## Vim
 
@@ -191,9 +206,9 @@ command took, background jobs, and the active Python, Node or Go environment.
 
 | Command | What it does |
 |---|---|
-| `theme` | List the prompt's color themes |
-| `theme lcars` | Switch to one now and keep it (Tab completes the names) |
-| `theme default` | Go back to the colors in `.p10k.zsh` |
+| `theme` | List the color themes |
+| `theme lcars` | Switch the prompt, Ghostty, tmux, Vim and delta, and keep it (Tab completes the names) |
+| `theme default` | Go back to the colors in `.p10k.zsh`, and LCARS elsewhere |
 
 `p10k configure` reruns the style wizard. Icons need Hack Nerd Font selected
 in the terminal (`make fonts`).
@@ -209,17 +224,36 @@ in the terminal (`make fonts`).
 
 Selecting text copies it. `make ghostty` installs it.
 
+## tmux
+
+Several shells in one window, which keep running when the terminal closes.
+`tmux new -s work` starts a session, `tmux attach` comes back to it. Every key
+below comes after Ctrl-B.
+
+| Key | What it does |
+|---|---|
+| `\|`, `-` | Split side by side, or one above the other, in the same folder |
+| `h` `j` `k` `l` | Move between panes; capitals resize |
+| `z` | Zoom a pane to the whole window, and back |
+| `c`, `1` to `9` | New window; go to a window |
+| `d` | Leave it running and go back to the terminal |
+| `[` | Scroll and copy with Vim keys: `v` selects, `y` copies, `q` leaves |
+| `r` | Reload the config |
+
+The mouse works too: click a pane, drag a border, scroll.
+
 ## Dotfiles
 
 Run these from the dotfiles folder:
 
 | Command | What it does |
 |---|---|
+| `make update` | Pull the dotfiles, and update oh-my-zsh, the prompt and plugins |
+| `make doctor` | Check everything, and say how to fix it |
 | `make status` | What is linked, what differs, what is missing |
 | `make install` | Link everything and fetch plugins |
 | `make packages` | Install the tools above for this OS |
 | `make deps` | Fetch or repair oh-my-zsh, the prompt and plugins |
-| `omz update` | Update oh-my-zsh |
 
 Settings for one machine only go in `~/.zshrc.local` and `~/.gitconfig.local`,
 which are not tracked.
