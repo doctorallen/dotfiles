@@ -1,7 +1,8 @@
 # Homebrew formulae these dotfiles build on, one per line.
 # Install with `make packages`. Only prebuilt packages are installed: on a
 # Mac that Homebrew has no prebuilt package for (Intel, since September 2026)
-# the formula is skipped rather than compiled from source.
+# the formula is never compiled from source: it is downloaded from the project
+# itself where macos-intel.txt has it, and skipped otherwise.
 #
 # git and vim are not listed because macOS ships both.
 fzf       # fuzzy finder: Ctrl-R history, Ctrl-T files, fzf-tab completion

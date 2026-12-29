@@ -129,6 +129,10 @@ if has zsh; then
 		"$(zsh_says 'theme lcars; print -r -- "$DELTA_FEATURES $POWERLEVEL9K_OS_ICON_BACKGROUND"')" "esper-lcars #EB943A"
 	is "zsh: a new shell keeps it" "$(zsh_says 'print -r -- $DELTA_FEATURES')" esper-lcars
 	is "zsh: theme default" "$(zsh_says 'theme default; print -r -- "${DELTA_FEATURES:-unset}"')" unset
+	mkdir -p "$HOME/.local/bin" && printf '#!/bin/sh\necho found\n' > "$HOME/.local/bin/only-here" && chmod +x "$HOME/.local/bin/only-here"
+	is "zsh: commands in ~/.local/bin are found" "$(zsh_says only-here)" found
+	is "zsh: ~/.local/bin is on PATH once in a nested shell" \
+		"$(zsh_says 'zsh -ic "print -l \$path" 2>/dev/null | grep -cFx ~/.local/bin')" 1
 	if has atuin; then
 		is "zsh: Ctrl-R is atuin's" "$(zsh_says 'bindkey "^R"' | grep -c atuin)" 1
 	else

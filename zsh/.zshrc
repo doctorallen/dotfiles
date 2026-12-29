@@ -1,5 +1,9 @@
 
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
+# Programs installed for one user, by uv, pipx and other installers. First, so
+# that they win over the system's; -U keeps a nested shell from adding it again.
+typeset -U path
+path=($HOME/.local/bin $path)
+
 ZSH_DISABLE_COMPFIX="true"
 
 # Path to your oh-my-zsh installation.
