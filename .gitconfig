@@ -16,63 +16,139 @@
 [status]
 	displaycommentprefix = true
 [alias]
+	# --- Status ---------------------------------------------------------
+	# Full status
 	st = status
+	# Short status, one line per file
+	s = status -s
+
+	# --- Staging and committing -----------------------------------------
+	# Stage everything: new, changed and deleted files
 	aa = add -A
+	# Commit, with the diff shown in the editor
 	ci = commit -v
+	# Stage everything, then commit
 	ca = !git aa && git ci
+	# Commit every change to tracked files (new files are left out)
+	call = !git ci -a
+
+	# --- Branches -------------------------------------------------------
+	# List local branches
 	br = branch
+	# List local and remote branches
+	b = branch -a
+	# Create a branch and switch to it
 	nb = checkout -b
+	# Switch branch, or restore files
 	co = checkout
+	# Local branches already merged into the current one
+	merged = !git branch --merged | grep -v '^\\*'
+	# Local and remote branches not yet merged into the current one
+	notmerged = !git branch -a --no-merge
+	# Delete the local branches already merged into the current one.
+	# Never the current branch, nor a main one
+	localclean = "!git for-each-ref --merged HEAD --format='%(HEAD)%(refname:short)' refs/heads | sed -n 's/^ //p' | grep -vxE 'main|master|develop' | while read -r b; do git branch -d \"$b\"; done"
+	# Refresh every remote, then list local branches with the branch each
+	# tracks and how far ahead or behind it is
+	branchliststatus = !git remote update && git branch --list -vv
+	# The same list, without the commit subjects
+	branchls = !git branchliststatus --color=always | sed 's/].*/]/g'
+
+	# --- Diffs ----------------------------------------------------------
+	# Changes not yet staged
 	df = diff
-	dft = difftool
-	diffc = diff --cached
+	# Changes that are staged (two names for the same thing)
 	dfc = diff --cached
+	diffc = diff --cached
+	# Changes not yet staged, in the diff tool (vimdiff)
+	dft = difftool
+	# Changes that are staged, in the diff tool
 	dftc = difftool --cached
+	# Plain colored diff paged with less, skipping delta (three names)
 	diffpager = !git diff --color=always | less -R
 	diffp = !git diffpager
 	dfp = !git diffpager
-	s = status -s
+
+	# --- Which files changed --------------------------------------------
+	# Names of the files with changes not yet staged
 	files = diff --name-only
+	# Names of the files the last commit changed
 	last = diff --name-only HEAD^!
+	# A commit's message and the names of its files (HEAD if none is given)
 	showfiles = show --name-only
+	# The last commit's message and the names of its files
 	showlast = show --name-only HEAD^!
+	# Meant to list the files in conflict. With the lowercase u it lists
+	# every file with changes not yet staged, in conflict or not
+	conflicts = diff --name-only --diff-filter=u
+
+	# --- Ignored files --------------------------------------------------
+	# List the untracked files that .gitignore hides
 	excluded = ls-files --others --ignored --exclude-standard
-	lg = log --all --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit --date=relative
-	pushhead = push origin HEAD
-	up = !git syncthis && git pushhead
-	pushup = push upstream HEAD
-	mergeflow = !git merge --no-ff
-	fall = fetch --all
-	pullbase = pull --rebase
-	remoteclean = fetch -p 
-	merged = !git branch --merged | grep -v '^\\*'
-    notmerged = !git branch -a --no-merge
-	# Never the current branch, nor a main one
-	localclean = "!git for-each-ref --merged HEAD --format='%(HEAD)%(refname:short)' refs/heads | sed -n 's/^ //p' | grep -vxE 'main|master|develop' | while read -r b; do git branch -d \"$b\"; done"
-	subupdate = submodule update --init --recursive
-	sync = !git pullbase origin `git rev-parse --abbrev-ref HEAD` && git push origin `git rev-parse --abbrev-ref HEAD`
-	syncup = !git checkout master && git pullbase upstream master && git subupdate
-	syncthis = !git pullbase origin HEAD && git subupdate
-	syncthisup = !git pullbase upstream `git rev-parse --abbrev-ref HEAD` && git subupdate
-	call = !git ci -a
+	# Dry run: the ignored files that `git clean -X` would delete
 	ignored = clean -ndX
-	pup = !git submodule init && git submodule update && git submodule status
-	lh = rev-parse HEAD
-	b = branch -a
-	today = log --since='12am' --format='* %s' --author='David Allen'
-	todayall = log --since='12am' --format='* %s'
-    sincelast = !git log `git describe --tags --abbrev=0`..HEAD --oneline --format='* %s'
-	yesterday = log --since='yesterday' --until='12am' --format='* %s' --author='David Allen'
+	# Stop noticing changes to a tracked file, on this machine only
 	ignore = update-index --assume-unchanged
-    mergediff = log --pretty=oneline --abbrev-commit --merges
+
+	# --- Log ------------------------------------------------------------
+	# Graph of every branch, one line per commit: hash, refs, subject,
+	# age and author
+	lg = log --all --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit --date=relative
+	# My commits since midnight, as a bulleted list
+	today = log --since='12am' --format='* %s' --author='David Allen'
+	# Everyone's commits since midnight
+	todayall = log --since='12am' --format='* %s'
+	# My commits from yesterday
+	yesterday = log --since='yesterday' --until='12am' --format='* %s' --author='David Allen'
+	# Commits since the most recent tag
+	sincelast = !git log `git describe --tags --abbrev=0`..HEAD --oneline --format='* %s'
+	# Merge commits, one line each
+	mergediff = log --pretty=oneline --abbrev-commit --merges
+	# Only the merges of pull requests
 	mergediffpr = !git mergediff -i --grep 'pull request'
+
+	# --- Revisions and paths --------------------------------------------
+	# Full hash of the current commit (two names for the same thing)
+	lh = rev-parse HEAD
 	revision = rev-parse HEAD
+	# Short hash of the current commit
 	revisionshort = rev-parse --short HEAD
+	# Top-level folder of the repository
 	root = rev-parse --show-toplevel
+	# The tag on the current commit, or its short hash if it has no tag
 	releasename = !git describe --exact-match --abbrev=0 2>/dev/null || git rev-parse --short HEAD
-	branchliststatus = !git remote update && git branch --list -vv
-	branchls = !git branchliststatus --color=always | sed 's/].*/]/g'
-    conflicts = diff --name-only --diff-filter=u
+
+	# --- Fetch, pull, push and merge ------------------------------------
+	# Fetch from every remote
+	fall = fetch --all
+	# Fetch, and forget the branches that were deleted on the remote
+	remoteclean = fetch -p
+	# Pull, rebasing local commits on top instead of merging
+	pullbase = pull --rebase
+	# Push the current branch to origin under the same name
+	pushhead = push origin HEAD
+	# Push the current branch to upstream under the same name
+	pushup = push upstream HEAD
+	# Merge, always with a merge commit
+	mergeflow = !git merge --no-ff
+
+	# --- Sync -----------------------------------------------------------
+	# Rebase the current branch on its copy on origin, then push it
+	sync = !git pullbase origin `git rev-parse --abbrev-ref HEAD` && git push origin `git rev-parse --abbrev-ref HEAD`
+	# Rebase on origin's HEAD (its default branch), then update submodules
+	syncthis = !git pullbase origin HEAD && git subupdate
+	# Rebase on upstream's branch of the same name, then update submodules
+	syncthisup = !git pullbase upstream `git rev-parse --abbrev-ref HEAD` && git subupdate
+	# Switch to master, rebase it on upstream's master, then update submodules
+	syncup = !git checkout master && git pullbase upstream master && git subupdate
+	# syncthis, then push the current branch to origin
+	up = !git syncthis && git pushhead
+
+	# --- Submodules -----------------------------------------------------
+	# Fetch and check out every submodule, nested ones included
+	subupdate = submodule update --init --recursive
+	# Set up and update the top-level submodules, then show their status
+	pup = !git submodule init && git submodule update && git submodule status
 [core]
 	# delta where it is installed: https://dandavison.github.io/delta
 	pager = "if command -v delta >/dev/null 2>&1; then delta; else less -FRSX; fi"
