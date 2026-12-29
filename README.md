@@ -280,8 +280,10 @@ it those names keep their plain `ls` meaning.
 On macOS it only installs prebuilt Homebrew packages, leaves anything already
 installed at its current version, and never compiles from source. Homebrew
 stopped publishing prebuilt packages for Intel Macs in September 2026, so on
-one of those some tools are skipped and listed at the end. `fzf` still works
-there: `.zshrc` falls back to the copy that vim-plug downloads for vim.
+one of those `bat`, `delta`, `atuin` and `tmux` come from the projects' own
+downloads instead. `packages/macos-intel.txt` has their versions and checksums,
+and says how to update one. Anything else is skipped and listed at the end. `fzf`
+still works there: `.zshrc` falls back to the copy that vim-plug downloads for vim.
 
 The Linux list only has the tools every distro packages under the same name
 (`fzf`, `zoxide`, `bat`, `ripgrep`, `tmux`). Install the rest by hand on Linux and WSL:

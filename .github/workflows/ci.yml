@@ -41,6 +41,24 @@ jobs:
       - name: Install, update and switch themes in a throwaway home
         run: /bin/bash scripts/test.sh
 
+  # Homebrew has no prebuilt packages for these, so this tests the downloads in
+  # packages/macos-intel.txt.
+  intel-mac:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: |
+          /bin/bash install.sh packages
+          for tool in bat delta atuin; do "$tool" --version; done
+          tmux -V
+      - name: A second run downloads nothing
+        run: |
+          /bin/bash install.sh packages | tee "$RUNNER_TEMP/again"
+          ! grep -E '^install ' "$RUNNER_TEMP/again"
+      - name: Install, update and switch themes in a throwaway home
+        run: /bin/bash scripts/test.sh
+
   windows:
     runs-on: windows-latest
     strategy:

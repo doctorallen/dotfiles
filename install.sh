@@ -544,6 +544,41 @@ brew_install() {
 # which can take hours.
 brew_has_prebuilt() { brew info --json=v2 "$1" 2>/dev/null | grep -q '"cellar"'; }
 
+# Intel Macs: the project's own download, where packages/macos-intel.txt has one.
+# Fails when it has none; a download that goes wrong is reported here.
+intel_download() {
+	local program sum url tmp found bin
+
+	[ "$(uname -m)" = x86_64 ] || return 1
+	read -r program sum url <<< "$(awk -v name="$1" '$1 == name { print $2, $3, $4 }' "$DOTFILES/packages/macos-intel.txt")"
+	[ -n "$url" ] || return 1
+
+	if has_program "$program"; then
+		good "ok" "$1"
+		return 0
+	fi
+	bin="$(brew --prefix)/bin"
+	info "install" "$1, from $url"
+	[ "$DRY_RUN" != 1 ] || return 0
+
+	tmp="$(mktemp -d)"
+	if ! curl -fsSL -o "$tmp/download.tar.gz" "$url"; then
+		fail "failed" "$1 could not be downloaded"
+		PROBLEMS=$((PROBLEMS + 1))
+	elif [ "$(shasum -a 256 "$tmp/download.tar.gz" | cut -d' ' -f1)" != "$sum" ]; then
+		fail "failed" "$1 is not the file that packages/macos-intel.txt expects, so it was not installed"
+		PROBLEMS=$((PROBLEMS + 1))
+	elif tar -xzf "$tmp/download.tar.gz" -C "$tmp" &&
+		found="$(find "$tmp" -type f -name "$program" | head -n 1)" && [ -n "$found" ] &&
+		mkdir -p "$bin" && install -m 755 "$found" "$bin/$program"; then
+		good "ok" "$(short "$bin/$program")"
+	else
+		fail "failed" "$1 could not be installed in $bin"
+		PROBLEMS=$((PROBLEMS + 1))
+	fi
+	rm -rf "$tmp"
+}
+
 packages_macos() {
 	local pkg skipped=""
 
@@ -560,6 +595,8 @@ packages_macos() {
 		elif brew_has_prebuilt "$pkg"; then
 			info "install" "$pkg"
 			brew_install "$pkg"
+		elif intel_download "$pkg"; then
+			:
 		else
 			skipped="$skipped $pkg"
 		fi
@@ -569,9 +606,6 @@ packages_macos() {
 		warn "skip" "Homebrew has no prebuilt package for this Mac:$skipped"
 		case " $skipped " in *" fzf "*)
 			warn "" "  fzf: nothing to do, 'make install' gives vim its own copy and .zshrc uses it" ;;
-		esac
-		case " $skipped " in *" bat "*)
-			warn "" "  bat: download a release from https://github.com/sharkdp/bat/releases" ;;
 		esac
 	fi
 
