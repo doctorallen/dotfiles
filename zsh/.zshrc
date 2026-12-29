@@ -228,14 +228,6 @@ if [[ -x /usr/libexec/java_home ]]; then
     export JAVA_HOME="$(/usr/libexec/java_home 2>/dev/null)"
 fi
 
-export PYENV_ROOT="$HOME/.pyenv"
-if ! command -v pyenv >/dev/null && [[ -d $PYENV_ROOT/bin ]]; then
-    export PATH="$PYENV_ROOT/bin:$PATH"
-fi
-if command -v pyenv >/dev/null; then
-    eval "$(pyenv init -)"
-fi
-
 export PATH="$HOME/.docker/bin":$PATH
 if command -v go >/dev/null; then
     export PATH="$PATH:$(go env GOPATH)/bin"

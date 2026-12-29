@@ -190,6 +190,7 @@ Plugins: `:PlugUpdate` updates, `:PlugInstall` installs new ones from
 | `lt`, `tree` | Tree view that respects `.gitignore` (`lt` goes two levels deep); needs eza |
 | `gh pr create`, `gh pr list`, `gh pr checkout 12` | Pull requests from the terminal |
 | `gh pr view --web`, `gh repo view --web` | Open the pull request or repo in the browser |
+| `uv python install 3.13 --default`, `uv python pin 3.12` | Install a Python and make it the `python` on the PATH; pin a project to a version |
 | `uv venv`, `uv pip install -r requirements.txt` | Fast Python environments and installs |
 | `uv run script.py`, `uvx ruff check` | Run a script or a tool without installing it |
 | `marp deck.md -o deck.pdf` | Turn Markdown into slides (`--pptx`, `--html`) |
