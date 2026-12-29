@@ -1,20 +1,57 @@
 [user]
+	# Who commits are recorded as
 	name = David Allen
 	email = trooper898@gmail.com
 [github]
+	# GitHub username, for the tools that look it up here
 	user = doctorallen
+[init]
+	# Git 3.0 makes this the default; set here so every version agrees
+	defaultBranch = main
 [push]
-	default = simple
+	# The first push of a new branch sets its upstream. Needs git 2.37.
+	autoSetupRemote = true
+	# Push annotated tags along with the commits they point at
+	followTags = true
+[fetch]
+	# Forget the branches that were deleted on the remote
+	prune = true
+	# and the tags. This also drops local tags the remote never had.
+	pruneTags = true
 [pull]
+	# Replay local commits on top of what was pulled, instead of merging
 	rebase = true
 [rebase]
 	# Set uncommitted work aside during a rebase, and put it back after
 	autoStash = true
+	# Fold fixup! and squash! commits into the commits they name
+	autoSquash = true
+	# Move the branches stacked on the one being rebased. Needs git 2.38.
+	updateRefs = true
 [rerere]
 	# Remember how a conflict was solved, and solve it that way next time
 	enabled = true
-[status]
-	displaycommentprefix = true
+	# and stage the result
+	autoUpdate = true
+[commit]
+	# Show the diff in the editor while writing the message
+	verbose = true
+[branch]
+	# Most recently committed first
+	sort = -committerdate
+[tag]
+	# As version numbers, so 1.10 comes after 1.9
+	sort = version:refname
+[column]
+	# Lists of branches and tags in columns, where the output is a terminal
+	ui = auto
+[help]
+	# After a mistyped command, offer the closest one and ask before running it
+	autocorrect = prompt
+[safe]
+	# Only use a bare repository that is named with --git-dir or GIT_DIR.
+	# Git 3.0 makes this the default.
+	bareRepository = explicit
 [alias]
 	# --- Status ---------------------------------------------------------
 	# Full status
@@ -152,9 +189,10 @@
 [core]
 	# delta where it is installed: https://dandavison.github.io/delta
 	pager = "if command -v delta >/dev/null 2>&1; then delta; else less -FRSX; fi"
-	whitespace = fix,-indent-with-non-tab,trailing-space,cr-at-eol
-	fileMode = false
-	ignore = update-index --assume-unchanged
+	# Flag trailing whitespace as an error, but not a carriage return at the
+	# end of a line (Windows line endings), nor indenting with spaces
+	whitespace = -indent-with-non-tab,trailing-space,cr-at-eol
+	# Patterns ignored in every repository
 	excludesfile = ~/.gitignore_global
 [interactive]
 	# The same for the hunks of `git add -p`
@@ -162,26 +200,23 @@
 [delta]
 	# DELTA_FEATURES, which `theme` sets, overrides this
 	features = esper-lcars
+	# n and N jump between the files of a diff
 	navigate = true
+	# Old and new line numbers beside each line
 	line-numbers = true
-[color]
-	diff = auto
-	status = auto
-	branch = auto
-	interactive = auto
-	ui = true
-	pager = true
 [merge]
-	ff = false
 	# Conflicts also show the original text. Needs git 2.35.
 	conflictStyle = zdiff3
 [diff]
+	# What `git difftool` opens
 	tool = vimdiff
+	# Cleaner diffs than the default when code is moved or reordered
 	algorithm = histogram
+	# Moved lines get their own color, apart from added and removed ones
+	colorMoved = default
 [difftool]
+	# Open each file without asking first
 	prompt = false
-[hub]
-	protocol = ssh
 [include]
 	# Diff colors for delta, one feature for each Esper theme
 	path = ~/.config/git/esper-delta.gitconfig
