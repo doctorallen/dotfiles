@@ -539,10 +539,17 @@ brew_install() {
 	fi
 }
 
-# True when Homebrew has a prebuilt package (a "bottle") for this Mac.
+# True when Homebrew has a prebuilt package (a "bottle") for this Mac, and for
+# everything it would install or upgrade along with it: eza has one on Intel
+# Macs, but the OpenSSL it depends on does not.
 # Without one, brew would compile the formula and everything it depends on,
 # which can take hours.
-brew_has_prebuilt() { brew info --json=v2 "$1" 2>/dev/null | grep -q '"cellar"'; }
+brew_has_prebuilt() {
+	local plan
+	brew info --json=v2 "$1" 2>/dev/null | grep '"cellar"' >/dev/null || return 1
+	plan="$(HOMEBREW_NO_AUTO_UPDATE=1 brew install --dry-run "$1" </dev/null 2>&1 || true)"
+	case "$plan" in *"build from source"*) return 1 ;; esac
+}
 
 # Intel Macs: the project's own download, where packages/macos-intel.txt has one.
 # Fails when it has none; a download that goes wrong is reported here.

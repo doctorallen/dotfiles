@@ -45,11 +45,13 @@ jobs:
   # packages/macos-intel.txt.
   intel-mac:
     runs-on: macos-15-intel
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Packages
         run: |
-          /bin/bash install.sh packages
+          /bin/bash install.sh packages | tee "$RUNNER_TEMP/first"
+          ! grep -E '(\./configure|\./Configure|make install|cmake --build)' "$RUNNER_TEMP/first"
           for tool in bat delta atuin; do "$tool" --version; done
           tmux -V
       - name: A second run downloads nothing
