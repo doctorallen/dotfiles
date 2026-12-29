@@ -9,13 +9,17 @@
 #              shell (the default)
 #   deps       fetch oh-my-zsh, powerlevel10k and the vim plugins
 #   link       symlink everything into $HOME, backing up what is already there
+#   update     pull this repo, then update oh-my-zsh, the prompt and the plugins
 #   status     show what is linked, what differs and what is missing
+#   doctor     check links, tools and settings, and say how to fix them
 #   unlink     remove the symlinks this script created
 #   packages   install the base packages for this OS
 #   shell      make zsh your login shell
 #   fonts      install the Hack Nerd Font that the prompt's icons need
 #   ghostty    install the Ghostty terminal and link its config
-#   theme      choose the prompt's colors, or name them: theme lcars
+#   theme      choose the colors of the prompt, Ghostty, tmux, Vim and delta, or
+#              name them: theme lcars
+#   signing    sign git commits with your SSH key, or name one: signing ~/.ssh/x.pub
 #   tour       show TOUR.md, or one section of it: tour vim
 #
 #   -n         dry run: print what would happen, change nothing
@@ -33,6 +37,7 @@ DRY_RUN=0
 MODE=link
 BACKED_UP=0
 PROBLEMS=0
+NOT_LINKED=0
 
 # ---------------------------------------------------------------- output ----
 
@@ -109,13 +114,17 @@ vscode_user_dir() {
 # Add a line here when you add a config file to the repo.
 manifest() {
 	entry .gitconfig            "$HOME/.gitconfig"
-	entry .bash_aliases         "$HOME/.bash_aliases"
+	entry .gitignore_global     "$HOME/.gitignore_global"
+	entry terminal/delta/esper.gitconfig  "$HOME/.config/git/esper-delta.gitconfig"
 	entry .vimrc                "$HOME/.vimrc"
 	entry .vim                  "$HOME/.vim"
 	entry zsh/.zshrc            "$HOME/.zshrc"
 	entry zsh/.zsh/.p10k.zsh    "$HOME/.zsh/.p10k.zsh"
 	entry zsh/.zsh/p10k-theme.zsh  "$HOME/.zsh/p10k-theme.zsh"
 	entry zsh/.zsh/p10k-themes  "$HOME/.zsh/p10k-themes"
+
+	entry terminal/tmux         "$HOME/.config/tmux"
+	entry terminal/atuin/config.toml  "$HOME/.config/atuin/config.toml"
 
 	terminal_manifest
 
@@ -204,7 +213,10 @@ do_status() {
 
 	if is_our_link "$src" "$dst"; then
 		good "linked" "$(short "$dst")"
-	elif [ -L "$dst" ]; then
+		return 0
+	fi
+	NOT_LINKED=$((NOT_LINKED + 1))
+	if [ -L "$dst" ]; then
 		warn "foreign" "$(short "$dst") is a symlink to $(readlink "$dst")"
 	elif [ -e "$dst" ]; then
 		if diff -rq "$src" "$dst" >/dev/null 2>&1; then
@@ -375,14 +387,48 @@ theme_sample() {
 	printf '\033[0m'
 }
 
+# Pass the choice on. Vim reads it when it starts, and delta gets it from zsh
+# (see p10k-theme.zsh); Ghostty and tmux also change while they run.
+theme_apps() {
+	local ghostty="$DOTFILES/terminal/ghostty/theme.ghostty" tmux_theme="$1" label line=""
+	[ "$DRY_RUN" != 1 ] || return 0
+
+	if [ "$1" = default ]; then
+		tmux_theme=lcars
+	else
+		# "# Bluey Night, for powerlevel10k. ..." is how the theme file starts.
+		label="$(sed -n '1s/^# \(.*\), for powerlevel10k.*/\1/p' "$THEME_DIR/$1.zsh")"
+		line="theme = Esper $label"
+	fi
+	if [ "$line" != "$(cat "$ghostty" 2>/dev/null || true)" ]; then
+		if [ -n "$line" ]; then printf '%s\n' "$line" > "$ghostty"; else rm -f "$ghostty"; fi
+		reload_ghostty
+	fi
+	if has_program tmux && tmux list-sessions >/dev/null 2>&1; then
+		tmux source-file "$DOTFILES/terminal/tmux/themes/$tmux_theme.conf" || true
+	fi
+}
+
+# SIGUSR2 makes Ghostty 1.2 and newer read its config again. An older one would
+# quit, so it is only sent from inside a Ghostty that says it is new enough.
+reload_ghostty() {
+	[ "${TERM_PROGRAM:-}" = ghostty ] || return 0
+	case "${TERM_PROGRAM_VERSION:-}" in
+		'' | 0.* | 1.0* | 1.1 | 1.1.* | 1.1-*) return 0 ;;
+	esac
+	pkill -USR2 -U "$(id -u)" -x ghostty 2>/dev/null || true
+}
+
 set_theme() {
 	if [ "$1" = default ]; then
 		quiet_run rm -f "$THEME_CHOICE"
+		theme_apps default
 	elif [ -f "$THEME_DIR/$1.zsh" ]; then
 		quiet_run mkdir -p "$(dirname "$THEME_CHOICE")"
 		if [ "$DRY_RUN" != 1 ]; then printf '%s\n' "$1" > "$THEME_CHOICE"; fi
+		theme_apps "$1"
 	else
-		fail "error" "no prompt theme called '$1'. There are: default $(theme_names | tr '\n' ' ')"
+		fail "error" "no theme called '$1'. There are: default $(theme_names | tr '\n' ' ')"
 		exit 2
 	fi
 	good "theme" "$1: open a new terminal to see it, or run 'theme $1' in this one"
@@ -402,7 +448,7 @@ cmd_theme() {
 		return 0
 	fi
 
-	printf '\nPrompt themes, from Esper Themes:\n\n'
+	printf '\nThemes for the prompt, Ghostty, tmux, Vim and delta, from Esper Themes:\n\n'
 	printf '  %2d  %s\n' 0 "default (the colors in .p10k.zsh)"
 	for name in $names; do
 		i=$((i + 1))
@@ -431,7 +477,10 @@ cmd_theme() {
 # Part of 'install': ask once, and never hang a script without a terminal.
 offer_theme() {
 	if [ -f "$THEME_CHOICE" ]; then
-		good "ok" "prompt theme: $(cat "$THEME_CHOICE")"
+		good "ok" "theme: $(cat "$THEME_CHOICE")"
+		if [ -f "$THEME_DIR/$(cat "$THEME_CHOICE").zsh" ]; then
+			theme_apps "$(cat "$THEME_CHOICE")"
+		fi
 	elif [ "$DRY_RUN" = 1 ] || [ ! -t 0 ] || [ ! -t 1 ]; then
 		info "note" "the prompt has themes: run 'make theme' to choose one"
 	else
@@ -439,9 +488,19 @@ offer_theme() {
 	fi
 }
 
+# Files that used to be in the repo. Their links now point at nothing.
+retired() {
+	local dst="$HOME/$1"
+	if is_our_link "$DOTFILES/$1" "$dst" && [ ! -e "$dst" ]; then
+		quiet_run rm "$dst"
+		good "unlink" "$(short "$dst") is no longer part of these dotfiles"
+	fi
+}
+
 cmd_link() {
 	MODE=link
 	manifest
+	retired .bash_aliases
 	if [ "$BACKED_UP" -gt 0 ]; then
 		warn "note" "$BACKED_UP existing item(s) moved to $(short "$BACKUP_DIR")"
 	fi
@@ -642,6 +701,193 @@ cmd_ghostty_overrides() {
 	done
 }
 
+# ---------------------------------------------------------------- update ----
+
+# Bring one clone up to date, or say why not and carry on with the next.
+pull_clone() {
+	local dir="$1" before after
+
+	[ -d "$dir/.git" ] || return 0
+	if [ "$DRY_RUN" = 1 ]; then
+		run git -C "$dir" pull --ff-only
+		return 0
+	fi
+	before="$(git -C "$dir" rev-parse HEAD)"
+	# pull.rebase is on in .gitconfig; here a clone only ever moves forward.
+	if ! git -C "$dir" -c pull.rebase=false pull --quiet --ff-only; then
+		fail "failed" "$(short "$dir") was not updated: see git's message above"
+		PROBLEMS=$((PROBLEMS + 1))
+		return 0
+	fi
+	after="$(git -C "$dir" rev-parse HEAD)"
+	if [ "$before" = "$after" ]; then
+		good "ok" "$(short "$dir")"
+	else
+		good "update" "$(short "$dir") ($(git -C "$dir" rev-parse --short HEAD))"
+	fi
+}
+
+# The dotfiles, oh-my-zsh, the prompt, and the zsh and vim plugins. The programs
+# from 'make packages' belong to brew, apt or winget, which update them.
+cmd_update() {
+	local before omz="$HOME/.oh-my-zsh" dir
+
+	command -v git >/dev/null 2>&1 || { fail "error" "git is required"; exit 1; }
+
+	if [ -z "${DOTFILES_PULLED:-}" ]; then
+		if ! git -C "$DOTFILES" rev-parse --verify --quiet '@{upstream}' >/dev/null; then
+			warn "skip" "$(short "$DOTFILES") is on a branch with no remote to pull from"
+		else
+			before="$(git -C "$DOTFILES" rev-parse HEAD)"
+			pull_clone "$DOTFILES"
+			# Carry on with the version of this script that was just pulled.
+			if [ "$(git -C "$DOTFILES" rev-parse HEAD)" != "$before" ]; then
+				DOTFILES_PULLED=1 exec bash "$DOTFILES/install.sh" update
+			fi
+		fi
+	fi
+
+	cmd_link
+	for dir in "$omz" "$omz"/custom/themes/*/ "$omz"/custom/plugins/*/; do
+		pull_clone "${dir%/}"
+	done
+	cmd_deps
+	if command -v vim >/dev/null 2>&1 && is_our_link "$DOTFILES/.vimrc" "$HOME/.vimrc"; then
+		info "update" "vim plugins"
+		run vim -es -u "$HOME/.vimrc" -i NONE -c 'PlugUpdate --sync' -c 'qa' || true
+	fi
+	info "note" "open a new terminal to use what changed"
+}
+
+# --------------------------------------------------------------- signing ----
+
+git_at_least() {
+	local have
+	have="$(git version | sed 's/^git version \([0-9]*\)\.\([0-9]*\).*/\1 \2/')"
+	[ "${have% *}" -gt "$1" ] || { [ "${have% *}" -eq "$1" ] && [ "${have#* }" -ge "$2" ]; }
+}
+
+# The public key to sign with: the one already set, or the usual names in ~/.ssh.
+find_signing_key() {
+	local key
+	key="$(git config --global --includes --type=path user.signingkey 2>/dev/null || true)"
+	for key in "$key" "$HOME/.ssh/id_ed25519.pub" "$HOME/.ssh/id_ecdsa.pub" "$HOME/.ssh/id_rsa.pub"; do
+		if [ -n "$key" ] && [ -f "$key" ]; then
+			echo "$key"
+			return 0
+		fi
+	done
+	return 1
+}
+
+# Sign commits and tags with an SSH key. Written to ~/.gitconfig.local, because
+# git refuses to commit at all on a machine whose key is missing.
+cmd_signing() {
+	local key="${1:-}" local_config="$HOME/.gitconfig.local"
+	local signers="$HOME/.config/git/allowed_signers" email line
+
+	git_at_least 2 34 || { fail "error" "signing with SSH needs git 2.34 or newer: this is $(git version)"; exit 1; }
+
+	if [ -z "$key" ] && ! key="$(find_signing_key)"; then
+		fail "error" "no SSH key in ~/.ssh. Make one, then run 'make signing' again:"
+		say "" "" "    ssh-keygen -t ed25519" >&2
+		exit 1
+	fi
+	case "$key" in *.pub) ;; *) key="$key.pub" ;; esac
+	[ -f "$key" ] || { fail "error" "there is no public key at $(short "$key")"; exit 1; }
+	email="$(git config --global --includes user.email || true)"
+	[ -n "$email" ] || { fail "error" "git has no user.email: run 'make link' first"; exit 1; }
+
+	quiet_run git config --file "$local_config" gpg.format ssh
+	quiet_run git config --file "$local_config" user.signingkey "$key"
+	quiet_run git config --file "$local_config" gpg.ssh.allowedSignersFile "$signers"
+	quiet_run git config --file "$local_config" commit.gpgsign true
+	quiet_run git config --file "$local_config" tag.gpgsign true
+	good "ok" "commits and tags are signed with $(short "$key") (set in ~/.gitconfig.local)"
+
+	# Lets 'git log --show-signature' recognize your own signatures.
+	line="$email namespaces=\"git\" $(cut -d' ' -f1,2 "$key")"
+	if ! grep -qxF -- "$line" "$signers" 2>/dev/null; then
+		quiet_run mkdir -p "$(dirname "$signers")"
+		if [ "$DRY_RUN" != 1 ]; then printf '%s\n' "$line" >> "$signers"; fi
+		good "ok" "added it to $(short "$signers")"
+	fi
+
+	info "next" "GitHub shows 'Verified' once it has the key as a signing key, which is"
+	info "" "separate from the one you push with. At https://github.com/settings/ssh/new"
+	info "" "choose Key type: Signing Key, or run:"
+	info "" "    gh auth refresh -h github.com -s admin:ssh_signing_key"
+	info "" "    gh ssh-key add $(short "$key") --type signing"
+}
+
+# ---------------------------------------------------------------- doctor ----
+
+check() { # <what is fine> <how to fix it> <test...>
+	local fine="$1" fix="$2"
+	shift 2
+	if "$@" >/dev/null 2>&1; then
+		good "ok" "$fine"
+	else
+		warn "fix" "$fix"
+		ADVICE=$((ADVICE + 1))
+	fi
+}
+
+# Links that are wrong are problems, and make this fail. The rest is advice: a
+# machine can do without most of it.
+cmd_doctor() {
+	local omz="$HOME/.oh-my-zsh" tool key seconds missing="" TIMEFORMAT=%R
+	ADVICE=0
+
+	MODE=status
+	info "os" "$OS"
+	manifest
+	PROBLEMS=$((PROBLEMS + NOT_LINKED))
+	[ "$NOT_LINKED" -eq 0 ] || fail "fix" "$NOT_LINKED not linked: run 'make link'"
+
+	check "git $(git version | sed 's/^git version //')" \
+		"git is older than 2.35, which stops at 'zdiff3' in .gitconfig: update git, or put conflictStyle = diff3 under [merge] in ~/.gitconfig.local" \
+		git_at_least 2 35
+
+	for tool in vim zsh fzf zoxide bat rg delta atuin tmux eza gh; do
+		has_program "$tool" || { [ "$tool" = bat ] && has_program batcat; } ||
+			{ [ "$tool" = atuin ] && [ -x "$HOME/.atuin/bin/atuin" ]; } ||
+			missing="$missing $tool"
+	done
+	check "all the tools are installed" "not installed:$missing. Run 'make packages', or see the README's table" \
+		test -z "$missing"
+
+	check "oh-my-zsh, the prompt and the zsh plugins" "some zsh plugins are missing: run 'make deps'" \
+		test -d "$omz/custom/themes/powerlevel10k" -a -d "$omz/custom/plugins/fzf-tab" \
+		-a -d "$omz/custom/plugins/zsh-autosuggestions" -a -d "$omz/custom/plugins/zsh-syntax-highlighting"
+	check "vim plugins" "the vim plugins are missing: run 'make deps'" test -d "$DOTFILES/.vim/plugged/vim-airline"
+	check "zsh is your login shell" "zsh is not your login shell: run 'make shell'" zsh_is_login_shell
+
+	if [ "$(git config --global --includes --type=bool commit.gpgsign 2>/dev/null || true)" = true ]; then
+		key="$(git config --global --includes --type=path user.signingkey 2>/dev/null || true)"
+		check "commits are signed" "git signs commits, but its key ${key:-(none)} is not there: run 'make signing'" \
+			test -f "$key"
+	else
+		info "note" "commits are not signed: 'make signing' sets that up"
+	fi
+
+	# tmux and Ghostty both read another file that would win over ours.
+	check "nothing overrides tmux.conf" "~/.tmux.conf is read before ~/.config/tmux: move it to ~/.tmux.local.conf" \
+		test ! -e "$HOME/.tmux.conf"
+	cmd_ghostty_overrides
+
+	if has_program zsh; then
+		seconds="$({ time zsh -ic exit </dev/null >/dev/null 2>&1; } 2>&1 || true)"
+		info "time" "a new zsh takes ${seconds}s to start"
+	fi
+
+	if [ "$PROBLEMS" -gt 0 ]; then
+		fail "result" "$PROBLEMS problem(s), $ADVICE suggestion(s)"
+	else
+		good "result" "no problems, $ADVICE suggestion(s)"
+	fi
+}
+
 # ------------------------------------------------------------------ tour ----
 
 # Shows TOUR.md, or only the section whose heading starts with the given word.
@@ -672,7 +918,7 @@ cmd_tour() {
 
 # ------------------------------------------------------------------ main ----
 
-usage() { sed -n '3,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 while getopts "nh" opt; do
 	case "$opt" in
@@ -702,6 +948,9 @@ esac
 case "${1:-install}" in
 	install) cmd_link; cmd_deps; offer_theme; offer_shell ;;
 	deps) cmd_deps ;;
+	update) cmd_update ;;
+	doctor) cmd_doctor ;;
+	signing) cmd_signing "${2:-}" ;;
 	link) cmd_link ;;
 	status) cmd_status ;;
 	unlink) cmd_unlink ;;

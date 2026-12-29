@@ -1,6 +1,6 @@
 # dotfiles
 
-Config for zsh, vim, git and VS Code, with one installer for macOS, Linux, WSL
+Config for zsh, vim, git, tmux and VS Code, with one installer for macOS, Linux, WSL
 and Windows.
 
 ## Install
@@ -72,17 +72,21 @@ available through WSL.
 | `make install`  | `link` then `deps`                                              |
 | `make dry-run`  | Show what `install` would do, without changing anything         |
 | `make deps`     | Fetch oh-my-zsh, powerlevel10k and the vim plugins              |
+| `make update`   | Pull this repo, then update oh-my-zsh, the prompt and the plugins |
 | `make link`     | Symlink the configs into place                                  |
 | `make status`   | Show what is linked, what differs from the repo, what is missing |
+| `make doctor`   | Check links, tools and settings, and say how to fix them        |
 | `make unlink`   | Remove the symlinks                                             |
 | `make packages` | Install the base packages (Homebrew, apt/dnf/pacman)            |
 | `make shell`    | Make zsh your login shell                                       |
 | `make fonts`    | Install the Hack Nerd Font (Linux desktops; see WSL above)      |
 | `make ghostty`  | Install [Ghostty](#ghostty) and link its config                  |
-| `make theme`    | Choose the prompt's colors, or name them: `make theme NAME=lcars` |
+| `make theme`    | Choose the colors everywhere, or name them: `make theme NAME=lcars` |
+| `make signing`  | [Sign git commits](#git) with your SSH key                      |
 | `make tour`     | Show [TOUR.md](TOUR.md): what the setup includes and how to use it |
+| `make test`     | Try all of this out in a throwaway home folder, as CI does      |
 
-`install.ps1` takes the same names, apart from `shell` and `theme`: `.\install.ps1 status`,
+`install.ps1` takes the same names, apart from `shell`, `theme` and `test`: `.\install.ps1 status`,
 `.\install.ps1 link -DryRun`, and so on.
 
 Nothing is ever deleted. A file that is already where a link should go is
@@ -95,7 +99,10 @@ moved to `~/.dotfiles-backup/<timestamp>/` first.
 | `.gitconfig`                | `~/.gitconfig`            | `~\.gitconfig`               |
 | `.vimrc`                    | `~/.vimrc`                | `~\_vimrc`                   |
 | `.vim/`                     | `~/.vim`                  | `~\vimfiles`                 |
-| `.bash_aliases`             | `~/.bash_aliases`         |                              |
+| `.gitignore_global`         | `~/.gitignore_global`     | `~\.gitignore_global`        |
+| `terminal/delta/esper.gitconfig` | `~/.config/git/esper-delta.gitconfig` | the same      |
+| `terminal/tmux/`            | `~/.config/tmux`          |                              |
+| `terminal/atuin/config.toml` | `~/.config/atuin/config.toml` |                         |
 | `zsh/.zshrc`                | `~/.zshrc`                |                              |
 | `zsh/.zsh/.p10k.zsh`        | `~/.zsh/.p10k.zsh`        |                              |
 | `zsh/.zsh/p10k-theme.zsh`   | `~/.zsh/p10k-theme.zsh`   |                              |
@@ -115,21 +122,33 @@ To manage another file, add it to the repo and add one line to `manifest` in
 
 ## Prompt and terminal themes
 
-Eleven [Esper Themes](https://github.com/doctorallen/esper-themes) for the
-powerlevel10k prompt: `lcars`, `replicant`, `oblivion`, `synthwave`, `tomcat`,
+Eleven [Esper Themes](https://github.com/doctorallen/esper-themes), for the
+powerlevel10k prompt, Ghostty, tmux, Vim and delta: `lcars`, `replicant`, `oblivion`, `synthwave`, `tomcat`,
 `cooper`, `razorback`, `bluey-night` and `helix`, and two for light terminals,
 `fellowship` and `bluey`.
 
 `make install` asks which one you want, and `make theme` asks again. In zsh,
 `theme` lists them, `theme lcars` switches at once, and `theme default` goes
-back to the colors in `.p10k.zsh`. The choice is kept in `~/.zsh/p10k-theme`,
+back to the colors in `.p10k.zsh`, and to LCARS everywhere else. The choice is kept in `~/.zsh/p10k-theme`,
 which is not tracked, so each machine can have its own. The themes are colors
 only; the prompt's layout stays in `.p10k.zsh`.
+
+One command switches all of these:
+
+| Program | When it changes                                                       |
+| ------- | --------------------------------------------------------------------- |
+| Prompt  | At once in this shell, and in new ones                                |
+| Ghostty | At once from inside Ghostty 1.2+, otherwise when its config reloads   |
+| tmux    | At once                                                               |
+| Vim     | The next time it starts                                               |
+| delta   | At once in this shell, and in new ones                                |
+
+A `theme` in Ghostty's `local.ghostty` wins over this one.
 
 They are 24-bit colors. A terminal that doesn't say it supports those (through
 `COLORTERM`) gets the nearest of the 256 instead.
 
-The same themes come as color schemes for the terminals. `make link` adds them
+The same themes come as color schemes for the other terminals. `make link` adds them
 to each one it finds installed, and you choose one there:
 
 | Terminal         | Installed as                    | To use one                                         |
@@ -178,13 +197,49 @@ It needs Ghostty 1.2.3 or newer, for the `config.ghostty` file name. On macOS a
 config in `~/Library/Application Support/com.mitchellh.ghostty/` is read last
 and wins over this one.
 
+The theme goes in with `theme <name>`; put it in `local.ghostty` only for
+Ghostty to differ from the rest.
+
+## tmux
+
+`terminal/tmux/tmux.conf` keeps the usual Ctrl-B prefix and adds the mouse,
+24-bit color, Vim keys and splits that open in the current folder;
+`tour tmux` lists the keys. It needs tmux 3.2 or newer. Settings for one machine
+go in `~/.tmux.local.conf`. A `~/.tmux.conf` is read first and would win, so
+move an old one there.
+
+## Git
+
+[delta](https://dandavison.github.io/delta/) shows diffs where it is installed,
+and `less` does elsewhere. `git pull` rebases, setting uncommitted work aside
+while it does. Conflicts show the original text too (`zdiff3`), which needs git
+2.35 or newer; on an older one put this in `~/.gitconfig.local`:
+
+```
+[merge]
+	conflictStyle = diff3
+```
+
+`make signing` signs commits and tags with your SSH key. It writes to
+`~/.gitconfig.local`, so a machine without the key can still commit, and prints
+how to give GitHub the key, which it needs before it shows "Verified". It takes
+the first of `id_ed25519`, `id_ecdsa` and `id_rsa` in `~/.ssh`; for another, run
+`./install.sh signing ~/.ssh/other.pub`.
+
+## Shell history
+
+[Atuin](https://atuin.sh) takes over Ctrl-R where it is installed. Run
+`atuin import auto` once to bring in the history you have. Nothing leaves the
+machine: syncing is off in `terminal/atuin/config.toml`.
+
 ## Vim colors
 
-`.vim/colors/` holds the LCARS and Helix themes from Esper Themes, generated
+`.vim/colors/` holds the same eleven Esper Themes, generated
 from the VS Code extension's theme files so the two editors use the same
-colors. `.vimrc` picks LCARS; `:colorscheme helix` switches. The
-status line (airline's `esper` theme) takes its colors from it too. After the
-theme changes, rebuild with:
+colors. `.vimrc` loads the one that `theme` picked, or LCARS;
+`:colorscheme helix` switches until you close it. The status line (airline's
+`esper` theme) takes its colors from it too. After the themes change, rebuild
+with:
 
 ```sh
 node scripts/build-vim-colors.js
@@ -229,12 +284,14 @@ one of those some tools are skipped and listed at the end. `fzf` still works
 there: `.zshrc` falls back to the copy that vim-plug downloads for vim.
 
 The Linux list only has the tools every distro packages under the same name
-(`fzf`, `zoxide`, `bat`). Install the rest by hand on Linux and WSL:
+(`fzf`, `zoxide`, `bat`, `ripgrep`, `tmux`). Install the rest by hand on Linux and WSL:
 
 | Tool                                        | Install                                             |
 | ------------------------------------------- | --------------------------------------------------- |
 | [gh](https://cli.github.com/)               | `sudo apt install gh`, or see the site for others   |
 | [eza](https://eza.rocks/)                   | `sudo apt install eza` on Ubuntu 24.04+ and Debian 13+, otherwise see its [install docs](https://github.com/eza-community/eza/blob/main/INSTALL.md) |
+| [delta](https://github.com/dandavison/delta) | `sudo apt install git-delta` on Ubuntu 24.04+ and Debian 13+, `git-delta` in dnf and pacman |
+| [atuin](https://atuin.sh)                   | see its [install docs](https://docs.atuin.sh/guide/installation/). Its script adds lines to `.zshrc`, which this one doesn't need |
 | [uv](https://docs.astral.sh/uv/)            | `curl -LsSf https://astral.sh/uv/install.sh \| sh`  |
 | [glow](https://github.com/charmbracelet/glow) | see the install section of its README             |
 | [marp-cli](https://github.com/marp-team/marp-cli) | `npm install -g @marp-team/marp-cli`          |
@@ -248,3 +305,5 @@ Keep anything that only belongs on one machine out of the repo:
 - `~/.zshrc.local` is sourced at the end of `.zshrc`
 - `~/.gitconfig.local` is included at the end of `.gitconfig`
 - `~/.zsh/aliases` is sourced by `.zshrc` if it exists
+- `~/.tmux.local.conf` is read at the end of `tmux.conf`
+- `~/.config/ghostty/local.ghostty` is read at the end of Ghostty's config
