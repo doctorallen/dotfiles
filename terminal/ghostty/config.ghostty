@@ -5,6 +5,8 @@
 # The Esper Themes are in themes/. To follow the system's light and dark mode:
 #   theme = light:Esper Fellowship,dark:Esper LCARS
 theme = Esper LCARS
+# The one that `theme` or `make theme` picked for this machine, if any.
+config-file = ?theme.ghostty
 
 # The prompt's icons need the Nerd Font: make fonts
 font-family = Hack Nerd Font

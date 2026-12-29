@@ -74,9 +74,16 @@ endif
 " 'redrawtime' runs out and Vim switches highlighting off.
 set regexpengine=0
 syntax on                                               " turn on syntax highlighting
-" LCARS from Esper Themes, built by scripts/build-vim-colors.js (helix is
-" there too). The colorscheme sets 'background' itself.
-colorscheme lcars
+" The Esper theme that `theme` or `make theme` picked for this machine, or LCARS.
+" They are built by scripts/build-vim-colors.js, and set 'background' themselves.
+let s:theme = 'lcars'
+if filereadable(expand('~/.zsh/p10k-theme'))
+  let s:theme = get(readfile(expand('~/.zsh/p10k-theme'), '', 1), 0, s:theme)
+endif
+if empty(globpath(&runtimepath, 'colors/' . s:theme . '.vim'))
+  let s:theme = 'lcars'
+endif
+execute 'colorscheme' fnameescape(s:theme)
 set ruler                                               " show the line and column number of cursor position
 set number                                              " show line numbers
 set wildmenu                                            " command line completion

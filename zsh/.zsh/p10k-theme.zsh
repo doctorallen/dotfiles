@@ -3,10 +3,13 @@
 # .zshrc sources this after .p10k.zsh, which keeps the prompt's layout and its
 # own colors. The palettes are in ~/.zsh/p10k-themes. The one this machine uses
 # is named in ~/.zsh/p10k-theme, which is not tracked; without that file the
-# prompt looks the way .p10k.zsh says.
+# prompt looks the way .p10k.zsh says. The other programs that follow the choice
+# are set by install.sh, except delta, which reads it from DELTA_FEATURES.
 
 typeset -g _p10k_theme_dir=~/.zsh/p10k-themes
 typeset -g _p10k_theme_choice=~/.zsh/p10k-theme
+# Follows the link back to the dotfiles folder
+typeset -g _p10k_theme_installer=${${(%):-%x}:A:h:h:h}/install.sh
 
 # Put the named palette on the prompt.
 function _p10k_theme_apply() {
@@ -19,6 +22,7 @@ function _p10k_theme_apply() {
     zmodload zsh/nearcolor 2>/dev/null
   fi
 
+  export DELTA_FEATURES=esper-$1
   source $_p10k_theme_dir/$1.zsh
   local -A c=("${(@kv)p10k_palette}")
   unset p10k_palette
@@ -75,9 +79,9 @@ function _p10k_theme_apply() {
   (( ! $+functions[p10k] )) || p10k reload
 }
 
-# theme            list the prompt themes
-# theme <name>     use one, from now on
-# theme default    go back to the colors in .p10k.zsh
+# theme            list the themes
+# theme <name>     use one from now on: prompt, Ghostty, tmux, Vim and delta
+# theme default    go back to the colors in .p10k.zsh, and LCARS elsewhere
 function theme() {
   emulate -L zsh
   local -a names=($_p10k_theme_dir/*.zsh(N:t:r))
@@ -96,14 +100,16 @@ function theme() {
     return 1
   fi
 
+  # Keeps the choice, and passes it on to the other programs.
+  bash $_p10k_theme_installer theme $1 >/dev/null || return
+
   # The layout file clears every prompt setting first, so nothing of the
   # last theme is left behind.
   unset P10K_GIT_INK
   source ~/.zsh/.p10k.zsh
   if [[ $1 == default ]]; then
-    command rm -f -- $_p10k_theme_choice
+    unset DELTA_FEATURES
   else
-    print -r -- $1 >| $_p10k_theme_choice
     _p10k_theme_apply $1
   fi
 }

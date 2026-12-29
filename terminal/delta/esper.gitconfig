@@ -1,0 +1,188 @@
+# Built from Esper Themes by scripts/build-terminal-themes.js.
+# .gitconfig includes this and picks one; DELTA_FEATURES, which `theme` sets, wins.
+[delta "esper-lcars"]
+	dark = true
+	syntax-theme = ansi
+	plus-style = "syntax #1D283F"
+	plus-emph-style = "syntax #37436C"
+	minus-style = "syntax #30282A"
+	minus-emph-style = "syntax #62433D"
+	line-numbers-plus-style = "#8899FF"
+	line-numbers-minus-style = "#FF977B"
+	line-numbers-zero-style = "#8A8F94"
+	line-numbers-left-style = "#8A8F94"
+	line-numbers-right-style = "#8A8F94"
+	file-style = "bold #EB943A"
+	file-decoration-style = "#EB943A ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#8A8F94 box"
+
+[delta "esper-replicant"]
+	dark = true
+	syntax-theme = ansi
+	plus-style = "syntax #1F3524"
+	plus-emph-style = "syntax #305D33"
+	minus-style = "syntax #341F1C"
+	minus-emph-style = "syntax #5E2C23"
+	line-numbers-plus-style = "#66E066"
+	line-numbers-minus-style = "#E45838"
+	line-numbers-zero-style = "#7F8488"
+	line-numbers-left-style = "#7F8488"
+	line-numbers-right-style = "#7F8488"
+	file-style = "bold #FFB000"
+	file-decoration-style = "#FFB000 ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#7F8488 box"
+
+[delta "esper-oblivion"]
+	dark = true
+	syntax-theme = ansi
+	plus-style = "syntax #2D302C"
+	plus-emph-style = "syntax #535245"
+	minus-style = "syntax #35201C"
+	minus-emph-style = "syntax #652E21"
+	line-numbers-plus-style = "#CDBE95"
+	line-numbers-minus-style = "#FF5A30"
+	line-numbers-zero-style = "#80888C"
+	line-numbers-left-style = "#80888C"
+	line-numbers-right-style = "#80888C"
+	file-style = "bold #DCE6EA"
+	file-decoration-style = "#DCE6EA ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#80888C box"
+
+[delta "esper-synthwave"]
+	dark = true
+	syntax-theme = ansi
+	plus-style = "syntax #253244"
+	plus-emph-style = "syntax #395C6C"
+	minus-style = "syntax #381B38"
+	minus-emph-style = "syntax #642950"
+	line-numbers-plus-style = "#7CE3EC"
+	line-numbers-minus-style = "#F2559E"
+	line-numbers-zero-style = "#88879C"
+	line-numbers-left-style = "#88879C"
+	line-numbers-right-style = "#88879C"
+	file-style = "bold #F25AA9"
+	file-decoration-style = "#F25AA9 ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#88879C box"
+
+[delta "esper-tomcat"]
+	dark = true
+	syntax-theme = ansi
+	plus-style = "syntax #233820"
+	plus-emph-style = "syntax #3C6236"
+	minus-style = "syntax #332116"
+	minus-emph-style = "syntax #5F301E"
+	line-numbers-plus-style = "#8CE87C"
+	line-numbers-minus-style = "#ED5D3A"
+	line-numbers-zero-style = "#77934A"
+	line-numbers-left-style = "#77934A"
+	line-numbers-right-style = "#77934A"
+	file-style = "bold #82AA51"
+	file-decoration-style = "#82AA51 ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#77934A box"
+
+[delta "esper-fellowship"]
+	light = true
+	syntax-theme = ansi
+	plus-style = "syntax #D5D2AF"
+	plus-emph-style = "syntax #B1B68F"
+	minus-style = "syntax #E1CCAE"
+	minus-emph-style = "syntax #CDAA8E"
+	line-numbers-plus-style = "#405E2A"
+	line-numbers-minus-style = "#8D3C28"
+	line-numbers-zero-style = "#83856A"
+	line-numbers-left-style = "#83856A"
+	line-numbers-right-style = "#83856A"
+	file-style = "bold #405E2A"
+	file-decoration-style = "#405E2A ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#83856A box"
+
+[delta "esper-cooper"]
+	dark = true
+	syntax-theme = ansi
+	plus-style = "syntax #2C322D"
+	plus-emph-style = "syntax #4D5749"
+	minus-style = "syntax #32221D"
+	minus-emph-style = "syntax #5B3425"
+	line-numbers-plus-style = "#B5CFA5"
+	line-numbers-minus-style = "#DD6D41"
+	line-numbers-zero-style = "#898986"
+	line-numbers-left-style = "#898986"
+	line-numbers-right-style = "#898986"
+	file-style = "bold #DCA24A"
+	file-decoration-style = "#DCA24A ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#898986 box"
+
+[delta "esper-razorback"]
+	dark = true
+	syntax-theme = ansi
+	plus-style = "syntax #223329"
+	plus-emph-style = "syntax #38593D"
+	minus-style = "syntax #361F22"
+	minus-emph-style = "syntax #662D2D"
+	line-numbers-plus-style = "#7ED37A"
+	line-numbers-minus-style = "#FF5A4F"
+	line-numbers-zero-style = "#7F8489"
+	line-numbers-left-style = "#7F8489"
+	line-numbers-right-style = "#7F8489"
+	file-style = "bold #9AD0EA"
+	file-decoration-style = "#9AD0EA ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#7F8489 box"
+
+[delta "esper-bluey"]
+	light = true
+	syntax-theme = ansi
+	plus-style = "syntax #DBDDC5"
+	plus-emph-style = "syntax #ADBAAD"
+	minus-style = "syntax #ECD5B9"
+	minus-emph-style = "syntax #D4A892"
+	line-numbers-plus-style = "#1C4960"
+	line-numbers-minus-style = "#881716"
+	line-numbers-zero-style = "#757373"
+	line-numbers-left-style = "#757373"
+	line-numbers-right-style = "#757373"
+	file-style = "bold #403F65"
+	file-decoration-style = "#403F65 ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#757373 box"
+
+[delta "esper-bluey-night"]
+	dark = true
+	syntax-theme = ansi
+	plus-style = "syntax #2C344D"
+	plus-emph-style = "syntax #535F77"
+	minus-style = "syntax #2C1E35"
+	minus-emph-style = "syntax #542F3F"
+	line-numbers-plus-style = "#D2EBFD"
+	line-numbers-minus-style = "#D56362"
+	line-numbers-zero-style = "#92918B"
+	line-numbers-left-style = "#92918B"
+	line-numbers-right-style = "#92918B"
+	file-style = "bold #EDCE74"
+	file-decoration-style = "#EDCE74 ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#92918B box"
+
+[delta "esper-helix"]
+	dark = true
+	syntax-theme = ansi
+	plus-style = "syntax #2A351B"
+	plus-emph-style = "syntax #475E1F"
+	minus-style = "syntax #371B23"
+	minus-emph-style = "syntax #642432"
+	line-numbers-plus-style = "#A6E22E"
+	line-numbers-minus-style = "#F74163"
+	line-numbers-zero-style = "#858B97"
+	line-numbers-left-style = "#858B97"
+	line-numbers-right-style = "#858B97"
+	file-style = "bold #FF8147"
+	file-decoration-style = "#FF8147 ul"
+	hunk-header-style = "file line-number syntax"
+	hunk-header-decoration-style = "#858B97 box"
